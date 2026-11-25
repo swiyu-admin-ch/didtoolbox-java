@@ -1,7 +1,8 @@
-package ch.admin.bj.swiyu.didtoolbox.did.new_did;
+package ch.admin.bj.swiyu.didtoolbox.did.webvh;
 
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
+import ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder;
 import ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum;
 import ch.admin.eid.did_sidekicks.DidDocExtended;
 import ch.admin.eid.did_sidekicks.DidMethodParameter;
@@ -12,11 +13,14 @@ import ch.admin.eid.didresolver.DidResolveException;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import lombok.Setter;
 
 import java.net.URL;
+import java.time.DateTimeException;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Optional;
@@ -138,6 +142,12 @@ public class WebVerifiableHistory {
             var didLogJson = JsonParser.parseString(didLog.lines().reduce((first, second) -> second).get()).getAsJsonObject();
             var did = didLogJson.get(DID_LOG_ENTRY_JSON_PROPERTY_STATE).getAsJsonObject().get("id").getAsString();
             var versionId = didLogJson.get(DID_LOG_ENTRY_JSON_PROPERTY_VERSION_ID).getAsString();
+            var versionTime = ZonedDateTime.parse(didLogJson.get(DID_LOG_ENTRY_JSON_PROPERTY_VERSION_TIME).getAsString());
+
+            if (!versionTime.isBefore(zdt)) {
+                throw new WebVerifiableHistoryException("The versionTime of the new entry MUST be after the versionTime of the previous entry.");
+            }
+
             var versionNumber = Integer.parseInt(versionId.split("-")[0]);
 
             var didLogEntryJson = new JsonObject();
@@ -167,6 +177,10 @@ public class WebVerifiableHistory {
             return didLogEntryJson.toString();
         } catch (IllegalStateException e) {
             throw new WebVerifiableHistoryException("Provided DID Log is not a valid WEBVH log", e);
+        } catch (JsonSyntaxException e) {
+            throw new WebVerifiableHistoryException("Provided DID log is malformed.", e);
+        } catch (DateTimeParseException e) {
+            throw new WebVerifiableHistoryException("Provided DID log is malformed.", e);
         }
     }
 
@@ -223,10 +237,12 @@ public class WebVerifiableHistory {
             var didId = didLogJson.get(DID_LOG_ENTRY_JSON_PROPERTY_STATE).getAsJsonObject().get("id").getAsString();
             var did = new Did(didId);
             return did.resolveAll(didLog);
+        } catch (JsonSyntaxException e) {
+            throw new WebVerifiableHistoryException("Provided DID log is malformed.", e);
         } catch (IllegalStateException e) {
-            throw new WebVerifiableHistoryException("Provided DID Log is not a valid WEBVH DID log", e);
+            throw new WebVerifiableHistoryException("Provided DID log is not a valid WEBVH DID log.", e);
         } catch (DidResolveException e) {
-            throw new WebVerifiableHistoryException("Failed to resolve provided DID Log", e);
+            throw new WebVerifiableHistoryException(e);
         }
     }
 

@@ -3,7 +3,7 @@ package ch.admin.bj.swiyu.didtoolbox.pop;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.EcP256ProofOfPossessionJWSSigner;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.ProofOfPossessionJWSSigner;
 import ch.admin.bj.swiyu.didtoolbox.did.AbstractUtilTestBase;
-import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryDidLogMetaPeeker;
+import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistory;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import org.junit.jupiter.api.Test;
@@ -26,7 +26,7 @@ class ProofOfPossessionCreatorTest extends AbstractUtilTestBase {
         var nonce = "test_nonce";
 
         var didLog = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
-        var didLogMeta = WebVerifiableHistoryDidLogMetaPeeker.peek(didLog);
+        var didLogMeta = WebVerifiableHistory.resolveLog(didLog);
 
         var crypto = ProofOfPossessionJWSSigner.of(Path.of("src/test/data/assert-key-01"), didLogMeta.getDidDoc().getId() + "#my-assert-key-01");
         var proofCreator = new ProofOfPossessionCreator(crypto);
@@ -69,7 +69,7 @@ class ProofOfPossessionCreatorTest extends AbstractUtilTestBase {
         var nonce = "test_nonce";
 
         var didLog = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
-        var didLogMeta = WebVerifiableHistoryDidLogMetaPeeker.peek(didLog);
+        var didLogMeta = WebVerifiableHistory.resolveLog(didLog);
 
         var crypto = new EcP256ProofOfPossessionJWSSigner(Path.of("src/test/data/assert-key-01"), didLogMeta.getDidDoc().getId() + "#my-assert-key-01");
         var proofCreator = new ProofOfPossessionCreator(crypto);
@@ -80,7 +80,7 @@ class ProofOfPossessionCreatorTest extends AbstractUtilTestBase {
     @Test
     void create_withNonce_returnsJWTWithNullNonce() throws Exception {
         var didLog = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
-        var didLogMeta = WebVerifiableHistoryDidLogMetaPeeker.peek(didLog);
+        var didLogMeta = WebVerifiableHistory.resolveLog(didLog);
 
         var crypto = new EcP256ProofOfPossessionJWSSigner(Path.of("src/test/data/assert-key-01"), didLogMeta.getDidDoc().getId() + "#my-assert-key-01");
         var proofCreator = new ProofOfPossessionCreator(crypto);

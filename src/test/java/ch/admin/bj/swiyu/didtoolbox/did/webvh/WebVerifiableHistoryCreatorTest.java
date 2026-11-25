@@ -2,10 +2,8 @@ package ch.admin.bj.swiyu.didtoolbox.did.webvh;
 
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.did.AbstractUtilTestBase;
-import ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorStrategyException;
+import ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder;
 import ch.admin.bj.swiyu.didtoolbox.did.model.*;
-import ch.admin.bj.swiyu.didtoolbox.did.tdw.TdwCreator;
-import ch.admin.bj.swiyu.didtoolbox.did.tdw.TdwDidLogMetaPeeker;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -90,9 +88,10 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
         var zdt = ZonedDateTime.now();
         var didLogEntry = assertDoesNotThrow(() -> {
             // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
-            return WebVerifiableHistoryCreator.builder(crypt)
-                    .authentications(TEST_AUTHENTICATIONS)
-                    .assertionMethods(TEST_ASSERTION_METHODS)
+            return WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+                                    .setAuthentications(TEST_AUTHENTICATIONS)
+                                    .setAssertionMethods(TEST_ASSERTION_METHODS),
+                            crypt)
                     .build()
                     .createDidLog(identifierRegistryUrl, zdt);
         });
@@ -107,10 +106,11 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
         AtomicReference<String> didLogEntry = new AtomicReference<>();
         assertDoesNotThrow(() -> {
             // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
-                    .updateKeysDidMethodParameter(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
-                    .authentications(TEST_AUTHENTICATIONS)
-                    .assertionMethods(TEST_ASSERTION_METHODS)
+            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+                    .setAuthentications(TEST_AUTHENTICATIONS)
+                    .setAssertionMethods(TEST_ASSERTION_METHODS),
+                new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
+                    .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
                     .build()
                     .createDidLog(identifierRegistryUrl)); // MUT
         });
@@ -131,11 +131,12 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
 
         assertDoesNotThrow(() -> {
             // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
-                    .updateKeysDidMethodParameter(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
-                    .nextKeyHashesDidMethodParameter(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding one of the 'updateKeys'
-                    .authentications(TEST_AUTHENTICATIONS)
-                    .assertionMethods(TEST_ASSERTION_METHODS)
+            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+                            .setAuthentications(TEST_AUTHENTICATIONS)
+                            .setAssertionMethods(TEST_ASSERTION_METHODS),
+                        new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
+                    .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
+                    .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding one of the 'updateKeys'
                     .build()
                     .createDidLog(identifierRegistryUrl)); // MUT
         });
@@ -161,11 +162,12 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
 
         assertDoesNotThrow(() -> {
             // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
-                    .updateKeysDidMethodParameter(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
-                    .nextKeyHashesDidMethodParameter(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding another key for the future
-                    .authentications(TEST_AUTHENTICATIONS)
-                    .assertionMethods(TEST_ASSERTION_METHODS)
+            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+                            .setAuthentications(TEST_AUTHENTICATIONS)
+                            .setAssertionMethods(TEST_ASSERTION_METHODS),
+                new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
+                    .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
+                    .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding another key for the future
                     .build()
                     .createDidLog(identifierRegistryUrl)); // MUT
         });
@@ -189,11 +191,12 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
         AtomicReference<String> didLogEntry = new AtomicReference<>();
         assertDoesNotThrow(() -> {
             // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(TEST_CRYPTO_SUITE_JKS)
-                    .updateKeysDidMethodParameter(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem")))) // it matches the signing key, thus it should not be added to 'updateKeys'
-                    .nextKeyHashesDidMethodParameter(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding one of the 'updateKeys'
-                    .authentications(TEST_AUTHENTICATIONS)
-                    .assertionMethods(TEST_ASSERTION_METHODS)
+            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+                                    .setAuthentications(TEST_AUTHENTICATIONS)
+                                    .setAssertionMethods(TEST_ASSERTION_METHODS),
+                            TEST_CRYPTO_SUITE_JKS)
+                    .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem")))) // it matches the signing key, thus it should not be added to 'updateKeys'
+                    .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding one of the 'updateKeys'
                     .build()
                     .createDidLog(identifierRegistryUrl)); // MUT
         });
@@ -215,9 +218,10 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     void testCreateDidLogUsingJKS(URL identifierRegistryUrl) {
         AtomicReference<String> didLogEntry = new AtomicReference<>();
         assertDoesNotThrow(() -> {
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(TEST_CRYPTO_SUITE_JKS)
-                    .authentications(TEST_AUTHENTICATIONS)
-                    .assertionMethods(TEST_ASSERTION_METHODS)
+            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+                                    .setAuthentications(TEST_AUTHENTICATIONS)
+                                    .setAssertionMethods(TEST_ASSERTION_METHODS),
+                            TEST_CRYPTO_SUITE_JKS)
                     .build()
                     .createDidLog(identifierRegistryUrl)); // MUT
         });
@@ -243,9 +247,10 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     void testCreateDidLogUsingJksWithExternalVerificationMethodKeys(URL identifierRegistryUrl) { // https://www.w3.org/TR/did-core/#assertion
         AtomicReference<String> didLogEntry = new AtomicReference<>();
         assertDoesNotThrow(() -> {
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(TEST_CRYPTO_SUITE_JKS)
-                    .assertionMethods(TEST_ASSERTION_METHODS)
-                    .authentications(TEST_AUTHENTICATIONS)
+            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+                                    .setAssertionMethods(TEST_ASSERTION_METHODS)
+                                    .setAuthentications(TEST_AUTHENTICATIONS),
+                            TEST_CRYPTO_SUITE_JKS)
                     .build()
                     // CAUTION datetime is set explicitly here just to be able to get a deterministic output
                     .createDidLog(identifierRegistryUrl, ZonedDateTime.parse("2012-12-12T12:12:12Z"))); // MUT
@@ -266,67 +271,43 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
         assertTrue(verificationMethod.get(1).getAsJsonObject().get("id").getAsString().endsWith("#my-assert-key-01"));
 
         assertTrue("""
-                {"versionId":"1-QmdFbTY7oG4JeMvF3xMu5TurE1YEG5HtZcmDWJz6HjPh7b","versionTime":"2012-12-12T12:12:12Z","parameters":{"method":"did:webvh:1.0","scid":"QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7","updateKeys":["z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP"],"portable":false},"state":{"id":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","profile_version":"swiss-profile-anchor:1.0.0","authentication":["did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-auth-key-01"],"assertionMethod":["did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-assert-key-01"],"verificationMethod":[{"id":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-auth-key-01","controller":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"my-auth-key-01","x":"-MUDoZjNImUbo0vNmdAqhAOPdJoptUC0tlK9xvLrqDg","y":"Djlu_TF69xQF5_L3px2FmCDQksM_fIp6kKbHRQLVIb0"}},{"id":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-assert-key-01","controller":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"my-assert-key-01","x":"wdET0dp6vq59s1yyVh_XXyIPPU9Co7PlcTPMRRXx85Y","y":"eThC9-NetN-oXA5WU0Dn0eed7fgHtsXs2E3mU82pA9k"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2012-12-12T12:12:12Z","verificationMethod":"did:key:z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP#z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP","proofPurpose":"assertionMethod","proofValue":"z4Fw8t6e6m5THuPyWmY1shAUKonoVgUzbGFLareXfeLc8drNVJe6AiwbdLXJRVSSTJbTQVsgKcYSt7g7skHENuXtp"}]}
+                {"versionId":"1-QmdFbTY7oG4JeMvF3xMu5TurE1YEG5HtZcmDWJz6HjPh7b","versionTime":"2012-12-12T12:12:12Z","parameters":{"method":"did:webvh:1.0","scid":"QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7","portable":false,"updateKeys":["z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP"]},"state":{"id":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","profile_version":"swiss-profile-anchor:1.0.0","authentication":["did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-auth-key-01"],"assertionMethod":["did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-assert-key-01"],"verificationMethod":[{"id":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-auth-key-01","controller":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"my-auth-key-01","x":"-MUDoZjNImUbo0vNmdAqhAOPdJoptUC0tlK9xvLrqDg","y":"Djlu_TF69xQF5_L3px2FmCDQksM_fIp6kKbHRQLVIb0"}},{"id":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-assert-key-01","controller":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"my-assert-key-01","x":"wdET0dp6vq59s1yyVh_XXyIPPU9Co7PlcTPMRRXx85Y","y":"eThC9-NetN-oXA5WU0Dn0eed7fgHtsXs2E3mU82pA9k"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2012-12-12T12:12:12Z","verificationMethod":"did:key:z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP#z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP","proofPurpose":"assertionMethod","proofValue":"z4Fw8t6e6m5THuPyWmY1shAUKonoVgUzbGFLareXfeLc8drNVJe6AiwbdLXJRVSSTJbTQVsgKcYSt7g7skHENuXtp"}]}
                 """.contains(didLogEntry.get()));
     }
 
-    @DisplayName("Building DID log entry without cryptographic suite (or verification material) throws IncompleteDidLogEntryBuilderException")
+    @DisplayName("Building DID log entry without cryptographic suite (or verification material) throws NullPointerException")
     @Test
-    void testCreateDidLogWithoutCryptographicSuiteThrowsIncompleteDidLogEntryBuilderException() {
+    void testCreateDidLogWithoutCryptographicSuiteThrowsNullPointerException() {
         assertThrowsExactly(NullPointerException.class, () -> {
-            // IMPORTANT null is provided intentionally (no cryptographic suite supplied)
-            WebVerifiableHistoryCreator.builder(null);
+            WebVerifiableHistoryCreator.builder(new DidDocumentBuilder(), null);
+        });
+    }
+
+    @DisplayName("Building DID log entry without document builder throws NullPointerException")
+    @Test
+    void testCreateDidLogWithoutDocumentBuilderThrowsNullPointerException() {
+        assertThrowsExactly(NullPointerException.class, () -> {
+            WebVerifiableHistoryCreator.builder(new DidDocumentBuilder(), null);
         });
     }
 
     @DisplayName("Trying to build a DID log entry with same update key and next key hash, should throw DidLogUpdaterStrategyException")
     @Test
     void testCreateDidLogWithSameUpdateAndRotationKeyExpectingException() {
-        var e = assertThrowsExactly(DidLogCreatorStrategyException.class, () -> {
-            WebVerifiableHistoryCreator.builder(TEST_CRYPTO_SUITE)
-                    .authentications(TEST_AUTHENTICATIONS)
-                    .assertionMethods(TEST_ASSERTION_METHODS)
-                    .updateKeysDidMethodParameter(Set.of(
+        var e = assertThrowsExactly(WebVerifiableHistoryException.class, () -> {
+            WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+                                    .setAuthentications(TEST_AUTHENTICATIONS)
+                                    .setAssertionMethods(TEST_ASSERTION_METHODS),
+                            TEST_CRYPTO_SUITE)
+                    .updateKeys(Set.of(
                             UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))
                     ))
-                    .nextKeyHashesDidMethodParameter(Set.of(
+                    .nextKeyHashes(Set.of(
                             NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")),
                             NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public.pem"))
                     ))
                     .build().createDidLog(URL.of(new URI(TEST_DID_URL), null));
         });
         assertTrue(e.getMessage().contains("not allowed to be in both"));
-    }
-
-    @DisplayName("Building did:webvh log entry from an existing DID document")
-    @Test
-    void testFromDidDoc() {
-        var zdt = ZonedDateTime.now();
-        assertDoesNotThrow(() -> {
-            var url = identifierRegistryUrl().stream().toList();
-            var tdwUrl = url.getFirst();
-            var webvhUrl = url.getLast();
-
-            var didDoc = TdwDidLogMetaPeeker.peek(
-                        TdwCreator.builder(new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
-                                .assertionMethods(TEST_ASSERTION_METHODS)
-                                .authentications(TEST_AUTHENTICATIONS)
-                                .build()
-                                .createDidLog(tdwUrl, ZonedDateTime.now())
-                    ).getDidDoc();
-
-            var didLogEntry = WebVerifiableHistoryCreator.createDidLogFromDidDoc(new EdDsaJcs2022VcDataIntegrityCryptographicSuite(), didDoc, webvhUrl, zdt);
-
-            assertNotNull(didLogEntry);
-            assertTrue(JsonParser.parseString(didLogEntry).isJsonObject());
-            var jsonObject = JsonParser.parseString(didLogEntry).getAsJsonObject();
-            var didWebvhDoc = jsonObject.get("state").getAsJsonObject();
-
-            var didTdwDoc = JsonParser.parseString(didDoc.toJson()).getAsJsonObject();
-
-            assertTrue(didWebvhDoc.asMap().keySet().containsAll(didTdwDoc.asMap().keySet()));
-            assertTrue(didWebvhDoc.has("profile_version"));
-            assertEquals(didTdwDoc.size(), didWebvhDoc.size() - 1); // only difference is profile version
-        });
     }
 }
