@@ -31,7 +31,7 @@ public final class PemUtils {
      *
      * @param pemFile to read PEM key from
      * @return the PEM key as byte array
-     * @throws FileNotFoundException in case of inappropriate {@code pemFile} parameter value
+     * @throws FileNotFoundException   in case of inappropriate {@code pemFile} parameter value
      * @throws IOException             in case of a read error
      * @throws InvalidKeySpecException in case of no PEM-encoded object
      */

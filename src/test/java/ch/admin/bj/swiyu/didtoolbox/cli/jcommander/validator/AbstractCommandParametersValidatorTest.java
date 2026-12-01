@@ -1,11 +1,11 @@
 package ch.admin.bj.swiyu.didtoolbox.cli.jcommander.validator;
 
 import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.CommandParameterNames;
+import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
+import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
 import ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder;
 import ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod;
-import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
-import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryException;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater;
@@ -59,17 +59,17 @@ abstract class AbstractCommandParametersValidatorTest {
             dummyDidLogFile = File.createTempFile("my-did", ".jsonl");
 
             var initialDidLogEntry = WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
-                    .setAssertionMethods(TEST_ASSERTION_METHODS)
-                    .setAuthentications(TEST_AUTHENTICATIONS),
-                TEST_CRYPTO_SUITE).build().createDidLog(URL.of(new URI("https://identifier-reg.trust-infra.swiyu-int.admin.ch/api/v1/did/18fa7c77-9dd1-4e20-a147-fb1bec146085"), null));
+                            .assertionMethods(TEST_ASSERTION_METHODS)
+                            .authentications(TEST_AUTHENTICATIONS),
+                    TEST_CRYPTO_SUITE).build().createDidLog(URL.of(new URI("https://identifier-reg.trust-infra.swiyu-int.admin.ch/api/v1/did/18fa7c77-9dd1-4e20-a147-fb1bec146085"), null));
 
             Thread.sleep(Duration.ofSeconds(1));
 
             var updatedDidLog = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
-                            .setAssertionMethods(TEST_ASSERTION_METHODS)
-                            .setAuthentications(TEST_AUTHENTICATIONS),
-                            TEST_CRYPTO_SUITE
-                    ).build().updateDidLog(initialDidLogEntry);
+                            .assertionMethods(TEST_ASSERTION_METHODS)
+                            .authentications(TEST_AUTHENTICATIONS),
+                    TEST_CRYPTO_SUITE
+            ).build().updateDidLog(initialDidLogEntry);
 
             Files.writeString(dummyDidLogFile.toPath(), updatedDidLog);
 

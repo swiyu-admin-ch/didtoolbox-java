@@ -102,7 +102,7 @@ public final class FilesPrivacy {
      * Creates a new directory if it does not yet exists the same as {@link Files#createDirectory(Path, FileAttribute[])} would do,
      * only with access restricted the current user.
      *
-     * @param path  the directory to create
+     * @param path the directory to create
      * @throws DirectoryNotEmptyException    (in case {@code force} is engaged) if the file is a directory and could not otherwise be deleted
      *                                       because the directory is not empty <i>(optional specific
      *                                       exception)</i>
@@ -118,7 +118,7 @@ public final class FilesPrivacy {
      * @see Files#createDirectory(Path, FileAttribute[])
      */
     public static void createPrivateKeyDirectoryIfDoesNotExist(Path path) throws IOException {
-        if (path.toFile().exists())  {
+        if (path.toFile().exists()) {
             return;
         }
 

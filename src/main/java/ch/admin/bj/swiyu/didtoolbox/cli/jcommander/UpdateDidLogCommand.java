@@ -5,12 +5,8 @@ import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.converter.DidLogFileParameter
 import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.validator.CommandParametersValidator;
 import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.validator.DidLogFileParameterValidator;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
-import ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter;
-import ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameterException;
-import ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter;
-import ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameterException;
-import ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethodException;
 import ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder;
+import ch.admin.bj.swiyu.didtoolbox.did.model.*;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryException;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater;
 import com.beust.jcommander.Parameter;
@@ -21,9 +17,7 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 
-import static ch.admin.bj.swiyu.didtoolbox.cli.jcommander.CommandParameterNames.PARAM_NAME_LONG_GENERATE_NEW_VERIFYING_KEY;
-import static ch.admin.bj.swiyu.didtoolbox.cli.jcommander.CommandParameterNames.PARAM_NAME_LONG_GENERATE_NEXT_VERIFYING_KEY;
-import static ch.admin.bj.swiyu.didtoolbox.cli.jcommander.CommandParameterNames.PARAM_NAME_SHORT_GENERATE_NEW_VERIFYING_KEY;
+import static ch.admin.bj.swiyu.didtoolbox.cli.jcommander.CommandParameterNames.*;
 
 @Parameters(
         commandNames = {UpdateDidLogCommand.COMMAND_NAME},
@@ -82,8 +76,8 @@ public class UpdateDidLogCommand extends KeyMaterialDidLogCommand {
                 .loadCryptographicSuite();
 
         var didDocumentBuilder = new DidDocumentBuilder()
-                .setAssertionMethods(assertionMethods)
-                .setAuthentications(authentications);
+                .assertionMethods(assertionMethods)
+                .authentications(authentications);
         var logUpdater = WebVerifiableHistoryUpdater.builder(didDocumentBuilder, cryptoSuite)
                 .updateKeys(UpdateKeysDidMethodParameter.of(verifyingKeyPemFiles))
                 .nextKeyHashes(NextKeyHashesDidMethodParameter.of(nextVerifyingKeyPemFiles))

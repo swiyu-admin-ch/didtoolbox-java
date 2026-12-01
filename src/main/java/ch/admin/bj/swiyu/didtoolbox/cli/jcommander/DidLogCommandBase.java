@@ -1,6 +1,5 @@
 package ch.admin.bj.swiyu.didtoolbox.cli.jcommander;
 
-import ch.admin.bj.swiyu.didtoolbox.cli.CommandException;
 import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.converter.JksFileParameterConverter;
 import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.converter.PemFileParameterConverter;
 import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.converter.PrimusCredentialsFileParameterConverter;
@@ -13,8 +12,6 @@ import ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusKeyStoreLoader;
 import com.beust.jcommander.Parameter;
 
 import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
 import java.util.Optional;
 
 /**

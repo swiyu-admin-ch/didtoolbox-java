@@ -1,6 +1,5 @@
 package ch.admin.bj.swiyu.didtoolbox.cryptography.primus;
 
-import ch.admin.bj.swiyu.didtoolbox.cryptography.primus.HsmProofOfPossessionJWSSigner;
 import ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionCreator;
 import ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifier;
 import org.junit.jupiter.api.Test;

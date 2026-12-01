@@ -57,7 +57,7 @@ import java.util.Set;
  */
 public class ProofOfPossessionVerifier {
 
-    private DidDoc didDoc;
+    private final DidDoc didDoc;
 
     public ProofOfPossessionVerifier(DidDoc didDoc) {
         this.didDoc = didDoc;

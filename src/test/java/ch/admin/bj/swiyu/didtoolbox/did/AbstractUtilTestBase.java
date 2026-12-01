@@ -1,12 +1,12 @@
 package ch.admin.bj.swiyu.didtoolbox.did;
 
 import ch.admin.bj.swiyu.didtoolbox.cryptography.EdDsaJcs2022JWSSigner;
-import ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter;
-import ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter;
-import ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
+import ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter;
+import ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter;
+import ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater;
 
@@ -157,7 +157,7 @@ MCowBQYDK2VwAyEAy+TrjsokNmoMEyOPm/6e9Vw+CPP3KAAKd9D9ZKsE/hM=
         try {
             // Using (example) keys from https://www.w3.org/TR/vc-di-eddsa/#example-private-and-public-keys-for-signature-0
             var suite =
-            TEST_CRYPTO_SUITE = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(TEST_PRIVATE_KEY_MULTIBASE);;
+                    TEST_CRYPTO_SUITE = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(TEST_PRIVATE_KEY_MULTIBASE);
 
             // Total 3 (PrivateKeyEntry) entries available in the JKS: myalias/myalias2/myalias3
             var suiteJks = new EdDsaJcs2022JWSSigner(
@@ -199,6 +199,7 @@ MCowBQYDK2VwAyEAy+TrjsokNmoMEyOPm/6e9Vw+CPP3KAAKd9D9ZKsE/hM=
         tempFile.deleteOnExit();
         return tempFile;
     }
+
     /**
      * The helper delivers an initial {@code did:webvh} DID log entry featuring the {@code updateKey} provided by {@link #TEST_CRYPTO_SUITE_JKS}.
      *
@@ -208,10 +209,10 @@ MCowBQYDK2VwAyEAy+TrjsokNmoMEyOPm/6e9Vw+CPP3KAAKd9D9ZKsE/hM=
     protected static String buildInitialWebVerifiableHistoryDidLogEntry(VcDataIntegrityCryptographicSuite cryptoSuite) {
         try {
             return WebVerifiableHistoryCreator.builder(
-                    new DidDocumentBuilder()
-                            .setAssertionMethods(TEST_ASSERTION_METHODS)
-                            .setAuthentications(TEST_AUTHENTICATIONS),
-                    cryptoSuite)
+                            new DidDocumentBuilder()
+                                    .assertionMethods(TEST_ASSERTION_METHODS)
+                                    .authentications(TEST_AUTHENTICATIONS),
+                            cryptoSuite)
                     .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(
                             Path.of(TEST_DATA_PATH_PREFIX + "public.pem") // to be able to use TEST_VERIFICATION_METHOD_KEY_PROVIDER_JKS while updating
                             //,TEST_KEY_FILES[0]
@@ -233,10 +234,10 @@ MCowBQYDK2VwAyEAy+TrjsokNmoMEyOPm/6e9Vw+CPP3KAAKd9D9ZKsE/hM=
             Set<File> nextKeys) {
         try {
             return WebVerifiableHistoryCreator.builder(
-                    new DidDocumentBuilder()
-                            .setAssertionMethods(TEST_ASSERTION_METHODS)
-                            .setAuthentications(TEST_AUTHENTICATIONS),
-                    new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
+                            new DidDocumentBuilder()
+                                    .assertionMethods(TEST_ASSERTION_METHODS)
+                                    .authentications(TEST_AUTHENTICATIONS),
+                            new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
                     // CAUTION Calling .verificationMethodKeyProvider(...) is here irrelevant thus redundant
                     .nextKeyHashes(NextKeyHashesDidMethodParameter.of(nextKeys)) // IMPORTANT denotes key pre-rotation
                     .build()
@@ -259,8 +260,8 @@ MCowBQYDK2VwAyEAy+TrjsokNmoMEyOPm/6e9Vw+CPP3KAAKd9D9ZKsE/hM=
                 Thread.sleep(1000);
 
                 didLog = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
-                                        .setAssertionMethods(Set.of(VerificationMethod.ofPEMPath("my-assert-key-0" + i, Path.of(TEST_DATA_PATH_PREFIX + "assert-key-01.pub"))))
-                                        .setAuthentications(Set.of(VerificationMethod.ofPEMPath("my-auth-key-0" + i, Path.of(TEST_DATA_PATH_PREFIX + "auth-key-01.pub")))),
+                                        .assertionMethods(Set.of(VerificationMethod.ofPEMPath("my-assert-key-0" + i, Path.of(TEST_DATA_PATH_PREFIX + "assert-key-01.pub"))))
+                                        .authentications(Set.of(VerificationMethod.ofPEMPath("my-auth-key-0" + i, Path.of(TEST_DATA_PATH_PREFIX + "auth-key-01.pub")))),
                                 cryptoSuite)
                         .build()
                         .updateDidLog(didLog);

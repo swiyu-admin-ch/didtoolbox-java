@@ -1,10 +1,10 @@
 package ch.admin.bj.swiyu.didtoolbox.did.webvh;
 
+import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.did.AbstractUtilTestBase;
 import ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder;
 import ch.admin.bj.swiyu.didtoolbox.did.model.*;
-import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Assertions;
@@ -88,8 +88,8 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
         var didLogEntry = assertDoesNotThrow(() -> {
             // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
             return WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
-                                    .setAuthentications(TEST_AUTHENTICATIONS)
-                                    .setAssertionMethods(TEST_ASSERTION_METHODS),
+                                    .authentications(TEST_AUTHENTICATIONS)
+                                    .assertionMethods(TEST_ASSERTION_METHODS),
                             crypt)
                     .build()
                     .createDidLog(identifierRegistryUrl, zdt);
@@ -104,12 +104,12 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     void testCreateDidLogWithMultipleUpdateKeys(URL identifierRegistryUrl) {
         // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
         var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
-                    .setAuthentications(TEST_AUTHENTICATIONS)
-                    .setAssertionMethods(TEST_ASSERTION_METHODS),
-                new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
-                    .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
-                    .build()
-                    .createDidLog(identifierRegistryUrl)); // MUT
+                                .authentications(TEST_AUTHENTICATIONS)
+                                .assertionMethods(TEST_ASSERTION_METHODS),
+                        new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
+                .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
+                .build()
+                .createDidLog(identifierRegistryUrl)); // MUT
 
         assertDidLogEntry(didLogEntry);
 
@@ -125,13 +125,13 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
 
         // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
         var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
-                            .setAuthentications(TEST_AUTHENTICATIONS)
-                            .setAssertionMethods(TEST_ASSERTION_METHODS),
+                                .authentications(TEST_AUTHENTICATIONS)
+                                .assertionMethods(TEST_ASSERTION_METHODS),
                         new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
-                    .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
-                    .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding one of the 'updateKeys'
-                    .build()
-                    .createDidLog(identifierRegistryUrl));
+                .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
+                .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding one of the 'updateKeys'
+                .build()
+                .createDidLog(identifierRegistryUrl));
 
         assertDidLogEntry(didLogEntry);
 
@@ -152,13 +152,13 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
         // Now, try activating prerotation by adding a hash of whole another key to be used in the future
         // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
         var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
-                            .setAuthentications(TEST_AUTHENTICATIONS)
-                            .setAssertionMethods(TEST_ASSERTION_METHODS),
-                new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
-                    .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
-                    .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding another key for the future
-                    .build()
-                    .createDidLog(identifierRegistryUrl)); // MUT
+                                .authentications(TEST_AUTHENTICATIONS)
+                                .assertionMethods(TEST_ASSERTION_METHODS),
+                        new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
+                .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
+                .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding another key for the future
+                .build()
+                .createDidLog(identifierRegistryUrl)); // MUT
 
         assertDidLogEntry(didLogEntry);
 
@@ -178,13 +178,13 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
         // Now, try activating prerotation by adding a hash of whole another key to be used in the future
         // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
         var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
-                                    .setAuthentications(TEST_AUTHENTICATIONS)
-                                    .setAssertionMethods(TEST_ASSERTION_METHODS),
-                            TEST_CRYPTO_SUITE_JKS)
-                    .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem")))) // it matches the signing key, thus it should not be added to 'updateKeys'
-                    .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding one of the 'updateKeys'
-                    .build()
-                    .createDidLog(identifierRegistryUrl));
+                                .authentications(TEST_AUTHENTICATIONS)
+                                .assertionMethods(TEST_ASSERTION_METHODS),
+                        TEST_CRYPTO_SUITE_JKS)
+                .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem")))) // it matches the signing key, thus it should not be added to 'updateKeys'
+                .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding one of the 'updateKeys'
+                .build()
+                .createDidLog(identifierRegistryUrl));
 
         assertDidLogEntry(didLogEntry);
 
@@ -202,11 +202,11 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     @MethodSource("identifierRegistryUrl")
     void testCreateDidLogUsingJKS(URL identifierRegistryUrl) {
         var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
-                                    .setAuthentications(TEST_AUTHENTICATIONS)
-                                    .setAssertionMethods(TEST_ASSERTION_METHODS),
-                            TEST_CRYPTO_SUITE_JKS)
-                    .build()
-                    .createDidLog(identifierRegistryUrl));
+                                .authentications(TEST_AUTHENTICATIONS)
+                                .assertionMethods(TEST_ASSERTION_METHODS),
+                        TEST_CRYPTO_SUITE_JKS)
+                .build()
+                .createDidLog(identifierRegistryUrl));
 
         assertDidLogEntry(didLogEntry);
 
@@ -228,12 +228,12 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     @MethodSource("identifierRegistryUrl")
     void testCreateDidLogUsingJksWithExternalVerificationMethodKeys(URL identifierRegistryUrl) { // https://www.w3.org/TR/did-core/#assertion
         var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
-                                    .setAssertionMethods(TEST_ASSERTION_METHODS)
-                                    .setAuthentications(TEST_AUTHENTICATIONS),
-                            TEST_CRYPTO_SUITE_JKS)
-                    .build()
-                    // CAUTION datetime is set explicitly here just to be able to get a deterministic output
-                    .createDidLog(identifierRegistryUrl, ZonedDateTime.parse("2012-12-12T12:12:12Z")));
+                                .assertionMethods(TEST_ASSERTION_METHODS)
+                                .authentications(TEST_AUTHENTICATIONS),
+                        TEST_CRYPTO_SUITE_JKS)
+                .build()
+                // CAUTION datetime is set explicitly here just to be able to get a deterministic output
+                .createDidLog(identifierRegistryUrl, ZonedDateTime.parse("2012-12-12T12:12:12Z")));
 
         assertDidLogEntry(didLogEntry);
 
@@ -275,8 +275,8 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     void testCreateDidLogWithSameUpdateAndRotationKeyExpectingException() {
         var e = assertThrowsExactly(WebVerifiableHistoryException.class, () -> {
             WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
-                                    .setAuthentications(TEST_AUTHENTICATIONS)
-                                    .setAssertionMethods(TEST_ASSERTION_METHODS),
+                                    .authentications(TEST_AUTHENTICATIONS)
+                                    .assertionMethods(TEST_ASSERTION_METHODS),
                             TEST_CRYPTO_SUITE)
                     .updateKeys(Set.of(
                             UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))

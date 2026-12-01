@@ -7,7 +7,6 @@ import ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum;
 import ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter;
 import ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter;
 import ch.admin.eid.did_sidekicks.DidMethodParameter;
-import com.google.gson.JsonParser;
 import lombok.Builder;
 import lombok.NonNull;
 
@@ -65,8 +64,10 @@ public class WebVerifiableHistoryUpdater {
     public static WebVerifiableHistoryUpdater.WebVerifiableHistoryUpdaterBuilder builder(@NonNull DidDocumentBuilder documentBuilder, @NonNull VcDataIntegrityCryptographicSuite suite) {
         return new WebVerifiableHistoryUpdater.WebVerifiableHistoryUpdaterBuilder().cryptographicSuite(suite).didDocumentBuilder(documentBuilder);
     }
+
     // Class definition for Javadoc to reference
-    public static class WebVerifiableHistoryUpdaterBuilder {}
+    public static class WebVerifiableHistoryUpdaterBuilder {
+    }
 
     /**
      * Handles creation of the vc data integrity proof.
@@ -114,7 +115,7 @@ public class WebVerifiableHistoryUpdater {
      * Creates the new DID log entry.
      *
      * @param didLog the DID log to update
-     * @param zdt timestamp of log entry creation
+     * @param zdt    timestamp of log entry creation
      * @return a valid <a href="https://identity.foundation/didwebvh/v1.0">did:webvh</a> log entry, to be appended to the DID log.
      * @throws WebVerifiableHistoryException
      * @throws VcDataIntegrityCryptographicSuiteException
@@ -126,11 +127,11 @@ public class WebVerifiableHistoryUpdater {
         var did = WebVerifiableHistory.resolveLog(didLog);
         var parameters = did.getDidMethodParameters();
 
-        var isKeyPrerotationActive = WebVerifiableHistory.isKeyRotationActive (parameters);
+        var isKeyPrerotationActive = WebVerifiableHistory.isKeyRotationActive(parameters);
         checkKeys(isKeyPrerotationActive, parameters);
 
         // Check if cryptographic suite is allowed
-        List<String> allowedSigningKeyHashes = did.getDidMethodParameters().get("updateKeys").getStringArrayValue();;
+        List<String> allowedSigningKeyHashes = did.getDidMethodParameters().get("updateKeys").getStringArrayValue();
         if (!this.updateKeys.isEmpty() && isKeyPrerotationActive) {
             allowedSigningKeyHashes = this.updateKeys.stream().map(UpdateKeysDidMethodParameter::getUpdateKey).toList();
         }

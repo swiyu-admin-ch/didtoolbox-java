@@ -22,7 +22,7 @@ public final class JCommanderRunner {
      *
      * @param jc
      * @param parsedCommandName
-     * @param basePath path to the directory to save generated keys in
+     * @param basePath          path to the directory to save generated keys in
      */
     public JCommanderRunner(JCommander jc, String parsedCommandName, String basePath) {
         this.jc = jc;

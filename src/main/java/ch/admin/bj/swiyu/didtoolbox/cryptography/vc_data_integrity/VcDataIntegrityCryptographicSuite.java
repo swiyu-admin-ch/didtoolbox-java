@@ -99,17 +99,17 @@ public interface VcDataIntegrityCryptographicSuite {
      * <a href="https://www.w3.org/TR/controller-document/#multibase-0">Multibase</a> section of
      * <a href="https://www.w3.org/TR/controller-document/">Controlled Identifier Document</a>.
      *
-     * @param unsecuredDocument             to create a proof for
-     * @param challenge                     self-explanatory
-     * @param proofPurpose                  typically "assertionMethod" or "authentication"
-     * @param dateTime                      of the proof creation
+     * @param unsecuredDocument to create a proof for
+     * @param challenge         self-explanatory
+     * @param proofPurpose      typically "assertionMethod" or "authentication"
+     * @param dateTime          of the proof creation
      * @return JsonObject representing the data integrity proof
      * @throws VcDataIntegrityCryptographicSuiteException if it fails to hash the object
      */
     default JsonObject buildDataIntegrityProof(JsonObject unsecuredDocument,
-                                                     String challenge,
-                                                     String proofPurpose,
-                                                     ZonedDateTime dateTime) throws VcDataIntegrityCryptographicSuiteException {
+                                               String challenge,
+                                               String proofPurpose,
+                                               ZonedDateTime dateTime) throws VcDataIntegrityCryptographicSuiteException {
         /*
         https://identity.foundation/didwebvh/v0.3/#data-integrity-proof-generation-and-first-log-entry:
         The last step in the creation of the first log entry is the generation of the data integrity proof.

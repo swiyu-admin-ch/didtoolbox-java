@@ -27,16 +27,16 @@ class ProofOfPossessionJWSSignerTest {
 
     @Test
     void of_validP256Pem_returnsJWSSigner() {
-       var path = Path.of("src/test/data/assert-key-01");
-       var signer = assertDoesNotThrow(() -> ProofOfPossessionJWSSigner.of(path, KID));
+        var path = Path.of("src/test/data/assert-key-01");
+        var signer = assertDoesNotThrow(() -> ProofOfPossessionJWSSigner.of(path, KID));
 
-       assertEquals(JWSAlgorithm.ES256, signer.getAlgorithm());
-       assertEquals(KID, signer.getKid());
-       assertNotNull(signer.getJCAContext());
+        assertEquals(JWSAlgorithm.ES256, signer.getAlgorithm());
+        assertEquals(KID, signer.getKid());
+        assertNotNull(signer.getJCAContext());
 
-       var data = "Hello, world!".getBytes();
-       var header = new JWSHeader(JWSAlgorithm.ES256);
-       assertDoesNotThrow(() -> signer.sign(header, data));
+        var data = "Hello, world!".getBytes();
+        var header = new JWSHeader(JWSAlgorithm.ES256);
+        assertDoesNotThrow(() -> signer.sign(header, data));
     }
 
     @Test

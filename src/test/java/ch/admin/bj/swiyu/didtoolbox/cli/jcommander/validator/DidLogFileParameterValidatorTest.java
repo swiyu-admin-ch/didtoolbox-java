@@ -4,7 +4,6 @@ import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.CommandParameterNames;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
 import ch.admin.bj.swiyu.didtoolbox.did.AbstractUtilTestBase;
 import ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum;
-import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistory;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryDeactivator;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryException;
 import com.beust.jcommander.ParameterException;
@@ -19,7 +18,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class DidLogFileParameterValidatorTest extends AbstractUtilTestBase {
 

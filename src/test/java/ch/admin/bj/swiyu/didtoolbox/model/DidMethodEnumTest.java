@@ -12,7 +12,7 @@ public class DidMethodEnumTest {
     @Test
     void parse_null_returnsNull() {
         var version = assertDoesNotThrow(() -> DidMethodEnum.parse(null));
-        assertEquals(null, version);
+        assertNull(version);
     }
 
     @Test

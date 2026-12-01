@@ -1,10 +1,10 @@
 package ch.admin.bj.swiyu.didtoolbox.did.webvh;
 
+import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.did.AbstractUtilTestBase;
 import ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder;
 import ch.admin.bj.swiyu.didtoolbox.did.model.NamedDidMethodParameters;
 import ch.admin.bj.swiyu.didtoolbox.did.model.ProfileVersion;
-import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import ch.admin.eid.didresolver.Did;
 import ch.admin.eid.didresolver.DidResolveException;
 import com.google.gson.JsonParser;
@@ -88,13 +88,13 @@ class WebVerifiableHistoryDeactivatorTest extends AbstractUtilTestBase {
 
 
         var deactivatedDidLog = assertDoesNotThrow(() -> WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE_JKS)// using a whole another suite
-                    .build()
-                    // The versionTime for each log entry MUST be greater than the previous entry’s time.
-                    // The versionTime of the last entry MUST be earlier than the current time.
-                    .deactivateDidLog(initialDidLogEntry, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))
+                .build()
+                // The versionTime for each log entry MUST be greater than the previous entry’s time.
+                // The versionTime of the last entry MUST be earlier than the current time.
+                .deactivateDidLog(initialDidLogEntry, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))
         );
 
-        var finalUpdatedDidLog = deactivatedDidLog.toString().trim(); // trimming due to a closing line separator
+        var finalUpdatedDidLog = deactivatedDidLog.trim(); // trimming due to a closing line separator
 
         assertDeactivatedDidLogEntry(deactivatedDidLog);
 
@@ -115,14 +115,14 @@ class WebVerifiableHistoryDeactivatorTest extends AbstractUtilTestBase {
         var initialDidLogEntry = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
 
         // CAUTION The line separator is appended intentionally - to be able to reproduce the case with multiple line separators
-        StringBuilder didLogToDeactivate = new StringBuilder(initialDidLogEntry).append(System.lineSeparator());
+        String didLogToDeactivate = initialDidLogEntry + System.lineSeparator();
 
         var didLogDeactivated = assertDoesNotThrow(() ->
-            WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
-                    .build()
-                    // The versionTime for each log entry MUST be greater than the previous entry’s time.
-                    // The versionTime of the last entry MUST be earlier than the current time.
-                    .deactivateDidLog(didLogToDeactivate.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1)));
+                WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
+                        .build()
+                        // The versionTime for each log entry MUST be greater than the previous entry’s time.
+                        // The versionTime of the last entry MUST be earlier than the current time.
+                        .deactivateDidLog(didLogToDeactivate, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1)));
 
         assertDeactivatedDidLogEntry(didLogDeactivated);
 
@@ -144,21 +144,21 @@ class WebVerifiableHistoryDeactivatorTest extends AbstractUtilTestBase {
         var initialDidLogEntry = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
 
         var didLogDeactivated = assertDoesNotThrow(() ->
-            WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
-                    .build()
-                    // The versionTime for each log entry MUST be greater than the previous entry’s time.
-                    // The versionTime of the last entry MUST be earlier than the current time.
-                    .deactivateDidLog(initialDidLogEntry, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))); // MUT
+                WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
+                        .build()
+                        // The versionTime for each log entry MUST be greater than the previous entry’s time.
+                        // The versionTime of the last entry MUST be earlier than the current time.
+                        .deactivateDidLog(initialDidLogEntry, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))); // MUT
 
         assertDeactivatedDidLogEntry(didLogDeactivated);
 
         // trying to deactivate it again should fail
         var exc = assertThrowsExactly(WebVerifiableHistoryException.class, () ->
-            WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
-                    .build()
-                    // The versionTime for each log entry MUST be greater than the previous entry’s time.
-                    // The versionTime of the last entry MUST be earlier than the current time.
-                    .deactivateDidLog(didLogDeactivated, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(2)));
+                WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
+                        .build()
+                        // The versionTime for each log entry MUST be greater than the previous entry’s time.
+                        // The versionTime of the last entry MUST be earlier than the current time.
+                        .deactivateDidLog(didLogDeactivated, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(2)));
         assertTrue(exc.getMessage().contains("Document has been deactivated."));
     }
 
@@ -181,8 +181,8 @@ class WebVerifiableHistoryDeactivatorTest extends AbstractUtilTestBase {
 
         var deactivatedLog = assertDoesNotThrow(
                 () -> {
-                   var deactivator =  WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE_JKS).build();
-                   return deactivator.deactivateDidLog(initialDidLogEntry);
+                    var deactivator = WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE_JKS).build();
+                    return deactivator.deactivateDidLog(initialDidLogEntry);
                 }
         );
 

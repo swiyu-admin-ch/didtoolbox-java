@@ -14,9 +14,9 @@ import java.util.Set;
  * <p>
  * Once initialized it is recommended to add <a href="https://www.w3.org/TR/did-1.0/#authentication">authentication</a>
  * and <a href="https://www.w3.org/TR/did-1.0/#assertion">assertion</a> methods with
- * {@link DidDocumentBuilder#setAuthentications(Set)} and
- * {@link DidDocumentBuilder#setAssertionMethods(Set)}.
- *
+ * {@link DidDocumentBuilder#authentications(Set)} and
+ * {@link DidDocumentBuilder#assertionMethods(Set)}.
+ * <p>
  * This builder object is intended to be used by the builders for Webvh found in
  * {@link ch.admin.bj.swiyu.didtoolbox.did.webvh}.
  */
@@ -40,28 +40,31 @@ public class DidDocumentBuilder {
      * Adds <a href="https://www.w3.org/TR/did-1.0/#verification-material">verification material</a> to the resulting
      * DID document as an <a href="https://www.w3.org/TR/did-1.0/#assertion">assertion</a> relation.
      */
-    public DidDocumentBuilder setAssertionMethods(Set<VerificationMethod> assertionMethods) {
+    public DidDocumentBuilder assertionMethods(Set<VerificationMethod> assertionMethods) {
         this.assertionMethods = assertionMethods;
         return this;
     }
+
     private Set<VerificationMethod> assertionMethods = Set.of();
 
     /**
      * Adds <a href="https://www.w3.org/TR/did-1.0/#verification-material">verification material</a> to the resulting
      * DID document as an <a href="https://www.w3.org/TR/did-1.0/#authentication">authentication</a> relation.
      */
-    public DidDocumentBuilder setAuthentications(Set<VerificationMethod> authentications) {
+    public DidDocumentBuilder authentications(Set<VerificationMethod> authentications) {
         this.authentications = authentications;
         return this;
     }
+
     private Set<VerificationMethod> authentications = Set.of();
 
     /**
      * Initializes a new {@link DidDocumentBuilder} with no verification methods.
-     * To supply methods, use the {@link DidDocumentBuilder#setAuthentications(Set)} and
-     * {@link DidDocumentBuilder#setAssertionMethods(Set)} setters.
+     * To supply methods, use the {@link DidDocumentBuilder#authentications(Set)} and
+     * {@link DidDocumentBuilder#assertionMethods(Set)} setters.
      */
-    public DidDocumentBuilder() { }
+    public DidDocumentBuilder() {
+    }
 
     /**
      * Builds a <a href="https://www.w3.org/TR/did-1.0/#dfn-did-documents">DID document</a>
@@ -100,9 +103,9 @@ public class DidDocumentBuilder {
      * Adds the supplied methods as verification methods to the verificationMethods list and returns a string array
      * of references to the inserted methods.
      *
-     * @param methods to be added to the list.
+     * @param methods             to be added to the list.
      * @param verificationMethods list of all verification methods.
-     * @param did the id of the document.
+     * @param did                 the id of the document.
      * @return String array referencing the methods inserted into verificationMethods.
      */
     private JsonArray addVerificationMethods(Set<VerificationMethod> methods, JsonArray verificationMethods, String did) {

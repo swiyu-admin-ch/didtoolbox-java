@@ -69,8 +69,10 @@ public class WebVerifiableHistoryCreator {
     public static WebVerifiableHistoryCreatorBuilder builder(@NonNull DidDocumentBuilder documentBuilder, @NonNull VcDataIntegrityCryptographicSuite suite) {
         return new WebVerifiableHistoryCreatorBuilder().cryptographicSuite(suite).didDocumentBuilder(documentBuilder);
     }
+
     // Class definition for Javadoc to reference
-    public static class WebVerifiableHistoryCreatorBuilder {}
+    public static class WebVerifiableHistoryCreatorBuilder {
+    }
 
     /**
      * Handles creation of the vc data integrity proof.
@@ -118,7 +120,7 @@ public class WebVerifiableHistoryCreator {
      * Creates the DID log.
      *
      * @param identifierRegistryUrl
-     * @param zdt timestamp of log entry creation
+     * @param zdt                   timestamp of log entry creation
      * @return a valid <a href="https://identity.foundation/didwebvh/v1.0">did:webvh</a> log
      * @throws WebVerifiableHistoryException
      * @throws VcDataIntegrityCryptographicSuiteException
@@ -133,7 +135,7 @@ public class WebVerifiableHistoryCreator {
 
         if (!this.nextKeyHashes.isEmpty()) {
             var nextKeyHashes = this.nextKeyHashes.stream().map(key ->
-                key.getNextKeyHash()
+                    key.getNextKeyHash()
             ).collect(Collectors.toSet());
 
             // Make sure nextKeyHashes actually change keys

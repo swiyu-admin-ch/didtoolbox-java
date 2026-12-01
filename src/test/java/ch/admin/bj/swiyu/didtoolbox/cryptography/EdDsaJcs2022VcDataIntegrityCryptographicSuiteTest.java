@@ -94,23 +94,23 @@ class EdDsaJcs2022VcDataIntegrityCryptographicSuiteTest extends AbstractUtilTest
 
             // As suggested by https://www.w3.org/TR/vc-di-eddsa/#example-credential-without-proof-0
             var document = JsonParser.parseString("""
-                            {
-                                 "@context": [
-                                     "https://www.w3.org/ns/credentials/v2",
-                                     "https://www.w3.org/ns/credentials/examples/v2"
-                                 ],
-                                 "id": "urn:uuid:58172aac-d8ba-11ed-83dd-0b3aef56cc33",
-                                 "type": ["VerifiableCredential", "AlumniCredential"],
-                                 "name": "Alumni Credential",
-                                 "description": "A minimum viable example of an Alumni Credential.",
-                                 "issuer": "https://vc.example/issuers/5678",
-                                 "validFrom": "2023-01-01T00:00:00Z",
-                                 "credentialSubject": {
-                                     "id": "did:example:abcdefgh",
-                                     "alumniOf": "The School of Examples"
-                                 }
-                            }
-                            """);
+                    {
+                         "@context": [
+                             "https://www.w3.org/ns/credentials/v2",
+                             "https://www.w3.org/ns/credentials/examples/v2"
+                         ],
+                         "id": "urn:uuid:58172aac-d8ba-11ed-83dd-0b3aef56cc33",
+                         "type": ["VerifiableCredential", "AlumniCredential"],
+                         "name": "Alumni Credential",
+                         "description": "A minimum viable example of an Alumni Credential.",
+                         "issuer": "https://vc.example/issuers/5678",
+                         "validFrom": "2023-01-01T00:00:00Z",
+                         "credentialSubject": {
+                             "id": "did:example:abcdefgh",
+                             "alumniOf": "The School of Examples"
+                         }
+                    }
+                    """);
             var proof = cryptoSuite.buildDataIntegrityProof(document.getAsJsonObject(), null, "assertionMethod", ZonedDateTime.parse("2023-02-24T23:36:38Z"));
             // As suggested by https://www.w3.org/TR/vc-di-eddsa/#example-signature-of-combined-hashes-base58-btc-1
             assertEquals("z2HnFSSPPBzR36zdDgK8PbEHeXbR56YF24jwMpt3R1eHXQzJDMWS93FCzpvJpwTWd3GAVFuUfjoJdcnTMuVor51aX", proof.get("proofValue").getAsString());

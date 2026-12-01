@@ -11,7 +11,6 @@ import lombok.NonNull;
 
 import java.time.Duration;
 import java.time.ZonedDateTime;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -66,8 +65,10 @@ public class WebVerifiableHistoryDeactivator {
     public static WebVerifiableHistoryDeactivator.WebVerifiableHistoryDeactivatorBuilder builder(@NonNull VcDataIntegrityCryptographicSuite suite) {
         return new WebVerifiableHistoryDeactivator.WebVerifiableHistoryDeactivatorBuilder().cryptographicSuite(suite);
     }
+
     // Class definition for Javadoc to reference
-    public static class WebVerifiableHistoryDeactivatorBuilder {}
+    public static class WebVerifiableHistoryDeactivatorBuilder {
+    }
 
     /**
      * Handles creation of the vc data integrity proof.
@@ -87,7 +88,7 @@ public class WebVerifiableHistoryDeactivator {
      * @return a valid <a href="https://identity.foundation/didwebvh/v1.0">did:webvh</a> log. In case of active key pre-rotation, 2 entries are returned.
      * @throws WebVerifiableHistoryException
      * @throws VcDataIntegrityCryptographicSuiteException
-     * @throws InterruptedException if it fails to wait one second to create the 2nd entry in case of key pre-rotation.
+     * @throws InterruptedException                       if it fails to wait one second to create the 2nd entry in case of key pre-rotation.
      */
     public String deactivateDidLog(String didLog) throws WebVerifiableHistoryException, VcDataIntegrityCryptographicSuiteException, InterruptedException {
         return this.deactivateDidLog(didLog, ZonedDateTime.now());
@@ -97,11 +98,11 @@ public class WebVerifiableHistoryDeactivator {
      * Creates the final DID log entry.
      *
      * @param didLog
-     * @param zdt timestamp of log entry creation
+     * @param zdt    timestamp of log entry creation
      * @return a valid <a href="https://identity.foundation/didwebvh/v1.0">did:webvh</a> log. In case of active key pre-rotation, 2 entries are returned.
      * @throws WebVerifiableHistoryException
      * @throws VcDataIntegrityCryptographicSuiteException
-     * @throws InterruptedException if it fails to wait one second to create the 2nd entry in case of key pre-rotation.
+     * @throws InterruptedException                       if it fails to wait one second to create the 2nd entry in case of key pre-rotation.
      */
     public String deactivateDidLog(String didLog, ZonedDateTime zdt) throws WebVerifiableHistoryException, VcDataIntegrityCryptographicSuiteException, InterruptedException {
         didLog = didLog.trim();
@@ -119,7 +120,7 @@ public class WebVerifiableHistoryDeactivator {
                     .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(cryptographicSuite.getVerificationKeyMultibase())))
                     .build();
 
-            didLog = updater.updateDidLog(didLog,zdt);
+            didLog = updater.updateDidLog(didLog, zdt);
 
             zdt.plusSeconds(1);
             Thread.sleep(Duration.ofSeconds(1));

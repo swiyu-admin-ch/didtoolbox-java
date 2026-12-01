@@ -7,13 +7,8 @@ import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.validator.IdentifierRegistryU
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
-import ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum;
-import ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter;
-import ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameterException;
-import ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter;
-import ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameterException;
-import ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethodException;
 import ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder;
+import ch.admin.bj.swiyu.didtoolbox.did.model.*;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryException;
 import com.beust.jcommander.Parameter;
@@ -75,8 +70,8 @@ public class CreateDidLogCommand extends KeyMaterialDidLogCommand {
         var nextKeyPemFiles = nextVerifyingKeyPemFiles;
 
         var didDocumentBuilder = new DidDocumentBuilder()
-                .setAssertionMethods(assertionMethods)
-                .setAuthentications(authentications);
+                .assertionMethods(assertionMethods)
+                .authentications(authentications);
         var logCreator = WebVerifiableHistoryCreator.builder(didDocumentBuilder, cryptoSuite)
                 .didMethod(didMethod)
                 .updateKeys(UpdateKeysDidMethodParameter.of(verifyingKeyPemFiles))

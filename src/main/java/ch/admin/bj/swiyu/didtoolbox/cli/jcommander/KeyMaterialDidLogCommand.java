@@ -72,14 +72,14 @@ public abstract class KeyMaterialDidLogCommand extends DidLogCommandBase {
      *
      * @param directoryToStoreGeneratedKeys directory in which the function would store the public and private key files
      * @return all assertion methods
-     * @throws IOException when the generated keys cannot be stored
+     * @throws IOException                 when the generated keys cannot be stored
      * @throws VerificationMethodException when it fails to parse the provided keys
      */
     public Set<VerificationMethod> getAssertionMethods(Path directoryToStoreGeneratedKeys) throws IOException, VerificationMethodException {
         var assertionMethods = new HashSet<VerificationMethod>();
         if (this.assertionMethodKeys != null && !this.assertionMethodKeys.isEmpty()) {
             for (VerificationMethodParameters param : this.assertionMethodKeys) {
-                assertionMethods.add(VerificationMethod.ofJWK(param.key, param.jwk));
+                assertionMethods.add(VerificationMethod.ofJWK(param.key(), param.jwk()));
             }
         } else {
             assertionMethods.add(generateVerificationMethod(directoryToStoreGeneratedKeys, "assert-key-01"));
@@ -95,14 +95,14 @@ public abstract class KeyMaterialDidLogCommand extends DidLogCommandBase {
      *
      * @param directoryToStoreGeneratedKeys directory in which the function would store the public and private key files
      * @return all assertion methods
-     * @throws IOException when the generated keys cannot be stored
+     * @throws IOException                 when the generated keys cannot be stored
      * @throws VerificationMethodException when it fails to parse the provided keys
      */
     public Set<VerificationMethod> getAuthentications(Path directoryToStoreGeneratedKeys) throws IOException, VerificationMethodException {
         var authentications = new HashSet<VerificationMethod>();
         if (this.authenticationKeys != null && !this.authenticationKeys.isEmpty()) {
             for (VerificationMethodParameters param : this.authenticationKeys) {
-                authentications.add(VerificationMethod.ofJWK(param.key, param.jwk));
+                authentications.add(VerificationMethod.ofJWK(param.key(), param.jwk()));
             }
         } else {
             authentications.add(generateVerificationMethod(directoryToStoreGeneratedKeys, "auth-key-01"));
@@ -116,8 +116,7 @@ public abstract class KeyMaterialDidLogCommand extends DidLogCommandBase {
         var file = new File(directory.toString(), name);
 
         return switch (this.cryptoAlgorithm) { // NOPMD TooFewBranchesForSwitch
-            case P256 ->
-                    JwkUtils.generatePublicP256VerificationMethod(name, file, this.forceOverwrite);
+            case P256 -> JwkUtils.generatePublicP256VerificationMethod(name, file, this.forceOverwrite);
             case ED25519 -> JwkUtils.generatePublicEd25519VerificationMethod(name, file, this.forceOverwrite);
         };
     }

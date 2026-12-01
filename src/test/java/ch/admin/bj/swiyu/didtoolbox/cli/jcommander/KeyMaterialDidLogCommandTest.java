@@ -1,8 +1,8 @@
 package ch.admin.bj.swiyu.didtoolbox.cli.jcommander;
 
-import ch.admin.bj.swiyu.didtoolbox.cryptography.JwkUtils;
 import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.parameter.VerificationMethodParameters;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.CryptographicAlgorithm;
+import ch.admin.bj.swiyu.didtoolbox.cryptography.JwkUtils;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -16,13 +16,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class KeyMaterialDidLogCommandTest {
     private final String jwk = """
-    {
-        "kty": "EC",
-        "crv": "P-256",
-        "x": "ZcDtTSv1dP94JR9zTqFSO4hRPPByCQ0ctYGZdHyeHws",
-        "y": "lOlpaJZbQDyJFRCBOEMQLzPeoG02pa3G5Ux5tIYMXHo"
-    }
-    """;
+            {
+                "kty": "EC",
+                "crv": "P-256",
+                "x": "ZcDtTSv1dP94JR9zTqFSO4hRPPByCQ0ctYGZdHyeHws",
+                "y": "lOlpaJZbQDyJFRCBOEMQLzPeoG02pa3G5Ux5tIYMXHo"
+            }
+            """;
 
     // Extends KeyMaterialDidLogCommand to test that (abstract) class
     private static final class Command extends KeyMaterialDidLogCommand {
@@ -90,7 +90,7 @@ class KeyMaterialDidLogCommandTest {
 
     @Test
     void getAssertionMethods_withMethods_doesNotGenerateKeys(@TempDir Path tmpDir) {
-        var command =  new Command();
+        var command = new Command();
         command.assertionMethodKeys = Set.of(new VerificationMethodParameters("foo", jwk));
         assertDoesNotThrow(() -> {
             var keys = command.getAssertionMethods(tmpDir);
@@ -136,7 +136,7 @@ class KeyMaterialDidLogCommandTest {
 
     @Test
     void getAuthentications_withMethods_doesNotGenerateKeys(@TempDir Path tmpDir) {
-        var command =  new Command();
+        var command = new Command();
         command.authenticationKeys = Set.of(new VerificationMethodParameters("foo", jwk));
         assertDoesNotThrow(() -> {
             var keys = command.getAuthentications(tmpDir);

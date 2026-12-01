@@ -17,7 +17,6 @@ import com.google.gson.JsonSyntaxException;
 import lombok.Setter;
 
 import java.net.URL;
-import java.time.DateTimeException;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -174,7 +173,7 @@ public class WebVerifiableHistory {
             proofs.add(cryptographicSuite.buildDataIntegrityProof(didLogEntryJson, null, VcDataIntegrityCryptographicSuite.PROOF_PURPOSE_ASSERTION_METHOD, zdt));
             didLogEntryJson.add(DID_LOG_ENTRY_JSON_PROPERTY_PROOF, proofs);
 
-            return didLog + System.lineSeparator() + didLogEntryJson.toString();
+            return didLog + System.lineSeparator() + didLogEntryJson;
         } catch (IllegalStateException e) {
             throw new WebVerifiableHistoryException("Provided DID Log is not a valid WEBVH log", e);
         } catch (JsonSyntaxException e) {

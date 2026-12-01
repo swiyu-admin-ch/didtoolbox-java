@@ -16,7 +16,8 @@ import java.security.GeneralSecurityException;
  * Adding a further key source boils down to adding a further implementation, teaching the {@link KeyMaterialLoaderFactory}
  * about it and having the commands supporting that key source call the factory.
  */
-@SuppressWarnings("PMD.ImplicitFunctionalInterface") // not intended as lambda target, implementations carry key material state
+@SuppressWarnings("PMD.ImplicitFunctionalInterface")
+// not intended as lambda target, implementations carry key material state
 public interface KeyMaterialLoader {
 
     /**

@@ -1,10 +1,7 @@
 package ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity;
 
-import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite;
-import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
 import org.junit.jupiter.api.Test;
 
-import java.time.ZonedDateTime;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
