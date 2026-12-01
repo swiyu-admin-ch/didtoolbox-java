@@ -4,7 +4,6 @@ import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.CommandParameterNames;
 import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.VerifyProofOfPossessionCommand;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
 import ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder;
-import ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum;
 import ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite;
@@ -66,8 +65,7 @@ class VerifyProofOfPossessionCommandParametersValidatorTest {
 
             Thread.sleep(Duration.ofSeconds(1));
 
-            var updatedDidLog = initialDidLogEntry +
-                    System.lineSeparator() +
+            var updatedDidLog =
                     WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
                             .setAssertionMethods(TEST_ASSERTION_METHODS)
                             .setAuthentications(TEST_AUTHENTICATIONS),

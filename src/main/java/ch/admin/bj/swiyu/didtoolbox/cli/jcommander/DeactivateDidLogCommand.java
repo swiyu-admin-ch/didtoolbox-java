@@ -48,9 +48,6 @@ public class DeactivateDidLogCommand extends DidLogCommandBase {
 
         var didLog = Files.readString(didLogFile.toPath()).trim();
 
-        context.println(
-                didLog +
-                System.lineSeparator() +
-                deactivator.deactivateDidLog(didLog));
+        context.println(deactivator.deactivateDidLog(didLog));
     }
 }

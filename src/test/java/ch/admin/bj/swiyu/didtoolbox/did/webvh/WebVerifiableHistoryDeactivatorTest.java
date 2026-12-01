@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.time.ZonedDateTime;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,7 +21,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @SuppressWarnings({"PMD"})
 class WebVerifiableHistoryDeactivatorTest extends AbstractUtilTestBase {
 
-    private static void assertDeactivatedDidLogEntry(String didLogEntry, String didLog) {
+    private static void assertDeactivatedDidLogEntry(String didLog) {
+        var didLogEntry = didLog.lines().reduce((first, second) -> second).get();
 
         assertNotNull(didLogEntry);
         assertTrue(JsonParser.parseString(didLogEntry).isJsonObject());
@@ -86,20 +86,17 @@ class WebVerifiableHistoryDeactivatorTest extends AbstractUtilTestBase {
 
         var initialDidLogEntry = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
 
-        // CAUTION The line separator is appended intentionally - to be able to reproduce the case with multiple line separators
-        StringBuilder deactivatedDidLog = new StringBuilder(initialDidLogEntry).append(System.lineSeparator());
 
-        var nextLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE_JKS)// using a whole another suite
+        var deactivatedDidLog = assertDoesNotThrow(() -> WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE_JKS)// using a whole another suite
                     .build()
                     // The versionTime for each log entry MUST be greater than the previous entry’s time.
                     // The versionTime of the last entry MUST be earlier than the current time.
-                    .deactivateDidLog(deactivatedDidLog.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))
+                    .deactivateDidLog(initialDidLogEntry, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))
         );
 
-        deactivatedDidLog.append(nextLogEntry).append(System.lineSeparator());
         var finalUpdatedDidLog = deactivatedDidLog.toString().trim(); // trimming due to a closing line separator
 
-        assertDeactivatedDidLogEntry(nextLogEntry, finalUpdatedDidLog);
+        assertDeactivatedDidLogEntry(deactivatedDidLog);
 
         assertTrue("""
                 {"versionId":"1-QmSck9HJS4CJfnPZQW496L12E48Js81cYfk9EVDoyKZLEY","versionTime":"2012-12-12T12:12:12Z","parameters":{"method":"did:webvh:1.0","scid":"QmcKVwjN7y5H8yZQYDacYyju29nhVaeyxT5Q8BVt3Wfdso","portable":false,"updateKeys":["z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP","z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2"]},"state":{"id":"did:webvh:QmcKVwjN7y5H8yZQYDacYyju29nhVaeyxT5Q8BVt3Wfdso:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","profile_version":"swiss-profile-anchor:1.0.0","authentication":["did:webvh:QmcKVwjN7y5H8yZQYDacYyju29nhVaeyxT5Q8BVt3Wfdso:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-auth-key-01"],"assertionMethod":["did:webvh:QmcKVwjN7y5H8yZQYDacYyju29nhVaeyxT5Q8BVt3Wfdso:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-assert-key-01"],"verificationMethod":[{"id":"did:webvh:QmcKVwjN7y5H8yZQYDacYyju29nhVaeyxT5Q8BVt3Wfdso:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-auth-key-01","controller":"did:webvh:QmcKVwjN7y5H8yZQYDacYyju29nhVaeyxT5Q8BVt3Wfdso:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"my-auth-key-01","x":"-MUDoZjNImUbo0vNmdAqhAOPdJoptUC0tlK9xvLrqDg","y":"Djlu_TF69xQF5_L3px2FmCDQksM_fIp6kKbHRQLVIb0"}},{"id":"did:webvh:QmcKVwjN7y5H8yZQYDacYyju29nhVaeyxT5Q8BVt3Wfdso:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-assert-key-01","controller":"did:webvh:QmcKVwjN7y5H8yZQYDacYyju29nhVaeyxT5Q8BVt3Wfdso:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"my-assert-key-01","x":"wdET0dp6vq59s1yyVh_XXyIPPU9Co7PlcTPMRRXx85Y","y":"eThC9-NetN-oXA5WU0Dn0eed7fgHtsXs2E3mU82pA9k"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2012-12-12T12:12:12Z","verificationMethod":"did:key:z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2#z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2","proofPurpose":"assertionMethod","proofValue":"z3G6yaJW1yMsfRgN1HKAHXtWRHVCZksTsDGL5KjU8rQTQ174waaatGcz3sVH7JMnBF4wYU9t6QexRuDEmQ2yXXoFE"}]}
@@ -120,17 +117,14 @@ class WebVerifiableHistoryDeactivatorTest extends AbstractUtilTestBase {
         // CAUTION The line separator is appended intentionally - to be able to reproduce the case with multiple line separators
         StringBuilder didLogToDeactivate = new StringBuilder(initialDidLogEntry).append(System.lineSeparator());
 
-        AtomicReference<String> nextLogEntry = new AtomicReference<>();
-        assertDoesNotThrow(() -> {
-            nextLogEntry.set(WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
+        var didLogDeactivated = assertDoesNotThrow(() ->
+            WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
                     .build()
                     // The versionTime for each log entry MUST be greater than the previous entry’s time.
                     // The versionTime of the last entry MUST be earlier than the current time.
-                    .deactivateDidLog(didLogToDeactivate.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))); // MUT
-        });
+                    .deactivateDidLog(didLogToDeactivate.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1)));
 
-        var didLogDeactivated = initialDidLogEntry + System.lineSeparator() + nextLogEntry.get();
-        assertDeactivatedDidLogEntry(nextLogEntry.get(), didLogDeactivated);
+        assertDeactivatedDidLogEntry(didLogDeactivated);
 
         // Try updating the DID log
         var updaterExc = assertThrowsExactly(WebVerifiableHistoryException.class, () -> {
@@ -149,30 +143,22 @@ class WebVerifiableHistoryDeactivatorTest extends AbstractUtilTestBase {
 
         var initialDidLogEntry = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
 
-        // CAUTION The line separator is appended intentionally - to be able to reproduce the case with multiple line separators
-        StringBuilder didLogToDeactivate = new StringBuilder(initialDidLogEntry).append(System.lineSeparator());
-
-        AtomicReference<String> nextLogEntry = new AtomicReference<>();
-        assertDoesNotThrow(() -> {
-            nextLogEntry.set(WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
+        var didLogDeactivated = assertDoesNotThrow(() ->
+            WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
                     .build()
                     // The versionTime for each log entry MUST be greater than the previous entry’s time.
                     // The versionTime of the last entry MUST be earlier than the current time.
-                    .deactivateDidLog(didLogToDeactivate.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))); // MUT
-        });
+                    .deactivateDidLog(initialDidLogEntry, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))); // MUT
 
-        var didLogDeactivated = didLogToDeactivate.append(nextLogEntry.get()).append(System.lineSeparator()).toString();
-
-        assertDeactivatedDidLogEntry(nextLogEntry.get(), didLogDeactivated);
+        assertDeactivatedDidLogEntry(didLogDeactivated);
 
         // trying to deactivate it again should fail
-        var exc = assertThrowsExactly(WebVerifiableHistoryException.class, () -> {
-            nextLogEntry.set(WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
+        var exc = assertThrowsExactly(WebVerifiableHistoryException.class, () ->
+            WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE)
                     .build()
                     // The versionTime for each log entry MUST be greater than the previous entry’s time.
                     // The versionTime of the last entry MUST be earlier than the current time.
-                    .deactivateDidLog(didLogDeactivated, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(2))); // MUT
-        });
+                    .deactivateDidLog(didLogDeactivated, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(2)));
         assertTrue(exc.getMessage().contains("Document has been deactivated."));
     }
 
@@ -200,9 +186,8 @@ class WebVerifiableHistoryDeactivatorTest extends AbstractUtilTestBase {
                 }
         );
 
-        var entries = deactivatedLog.split(System.lineSeparator());
-        assertEquals(2, entries.length); // expect 2 entries, 1st deactivating key pre-rotation, 2nd deactivating the did
-        assertDeactivatedDidLogEntry(entries[entries.length-1], initialDidLogEntry + System.lineSeparator() + deactivatedLog);
+        assertEquals(3, deactivatedLog.lines().count()); // expect 2 entries, 1st deactivating key pre-rotation, 2nd deactivating the did
+        assertDeactivatedDidLogEntry(deactivatedLog);
     }
 
     private static ZonedDateTime subSecondDateTime() {

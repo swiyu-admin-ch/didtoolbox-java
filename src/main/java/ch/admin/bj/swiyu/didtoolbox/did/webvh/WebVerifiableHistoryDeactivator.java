@@ -104,11 +104,11 @@ public class WebVerifiableHistoryDeactivator {
      * @throws InterruptedException if it fails to wait one second to create the 2nd entry in case of key pre-rotation.
      */
     public String deactivateDidLog(String didLog, ZonedDateTime zdt) throws WebVerifiableHistoryException, VcDataIntegrityCryptographicSuiteException, InterruptedException {
+        didLog = didLog.trim();
         var builder = new WebVerifiableHistory(new DidDocumentBuilder());
 
         var did = WebVerifiableHistory.resolveLog(didLog);
 
-        var prefix = "";
         if (WebVerifiableHistory.isKeyRotationActive(did.getDidMethodParameters())) {
             // Check crypto suite allowed
             if (!did.getDidMethodParameters().get("nextKeyHashes").getStringArrayValue().contains(NextKeyHashesDidMethodParameter.of(this.cryptographicSuite.getVerificationKeyMultibase()).getNextKeyHash())) {
@@ -119,9 +119,7 @@ public class WebVerifiableHistoryDeactivator {
                     .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(cryptographicSuite.getVerificationKeyMultibase())))
                     .build();
 
-            prefix += updater.updateDidLog(didLog,zdt);
-            didLog += System.lineSeparator() + prefix;
-            prefix += System.lineSeparator();
+            didLog = updater.updateDidLog(didLog,zdt);
 
             zdt.plusSeconds(1);
             Thread.sleep(Duration.ofSeconds(1));
@@ -133,6 +131,6 @@ public class WebVerifiableHistoryDeactivator {
 
         builder.setUpdateKeys(Optional.of(Set.of()));
         builder.setDeactivated(true);
-        return prefix + builder.build(didMethod, didLog, zdt, this.cryptographicSuite);
+        return builder.build(didMethod, didLog, zdt, this.cryptographicSuite);
     }
 }

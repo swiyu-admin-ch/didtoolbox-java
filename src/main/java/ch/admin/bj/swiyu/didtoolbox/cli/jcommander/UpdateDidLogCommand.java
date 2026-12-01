@@ -91,9 +91,6 @@ public class UpdateDidLogCommand extends KeyMaterialDidLogCommand {
 
         var didLog = Files.readString(didLogFile.toPath()).trim();
 
-        context.println(
-                didLog +
-                System.lineSeparator() +
-                logUpdater.updateDidLog(didLog));
+        context.println(logUpdater.updateDidLog(didLog));
     }
 }

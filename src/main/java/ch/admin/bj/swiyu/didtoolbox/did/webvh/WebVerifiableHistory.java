@@ -174,7 +174,7 @@ public class WebVerifiableHistory {
             proofs.add(cryptographicSuite.buildDataIntegrityProof(didLogEntryJson, null, VcDataIntegrityCryptographicSuite.PROOF_PURPOSE_ASSERTION_METHOD, zdt));
             didLogEntryJson.add(DID_LOG_ENTRY_JSON_PROPERTY_PROOF, proofs);
 
-            return didLogEntryJson.toString();
+            return didLog + System.lineSeparator() + didLogEntryJson.toString();
         } catch (IllegalStateException e) {
             throw new WebVerifiableHistoryException("Provided DID Log is not a valid WEBVH log", e);
         } catch (JsonSyntaxException e) {

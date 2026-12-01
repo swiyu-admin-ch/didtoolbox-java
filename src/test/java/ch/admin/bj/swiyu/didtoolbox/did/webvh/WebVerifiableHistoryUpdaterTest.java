@@ -8,7 +8,6 @@ import ch.admin.bj.swiyu.didtoolbox.did.model.NamedDidMethodParameters;
 import ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite;
-import ch.admin.eid.didresolver.Did;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,7 +16,6 @@ import java.io.File;
 import java.nio.file.Path;
 import java.time.ZonedDateTime;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -25,7 +23,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @SuppressWarnings("PMD")
 class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
 
-    private static void assertDidLogEntry(String didLogEntry) {
+    private static void assertDidLogEntry(String didLog) {
+        var didLogEntry = didLog.lines().reduce((first, second) -> second).get();
         assertNotNull(didLogEntry);
         assertTrue(JsonParser.parseString(didLogEntry).isJsonObject());
         var jsonObject = JsonParser.parseString(didLogEntry).getAsJsonObject();
@@ -113,39 +112,28 @@ class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
         // Also features an updateKey matching VERIFICATION_METHOD_KEY_PROVIDER
         var initialDidLogEntry = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
 
-        String nextLogEntry = null;
-        // CAUTION The line separator is appended intentionally - to be able to reproduce the case with multiple line separators
-        StringBuilder updatedDidLog = new StringBuilder(initialDidLogEntry).append(System.lineSeparator());
+        final var nextLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
+                                .setAssertionMethods(TEST_ASSERTION_METHODS)
+                                .setAuthentications(TEST_AUTHENTICATIONS)
+                        ,TEST_CRYPTO_SUITE_JKS)// using a whole another verification key provider
+                // CAUTION No need for explicit call of method: .updateKeys(Set.of(new File("src/test/data/public.pem")))
+                //         The updateKey matching VERIFICATION_METHOD_KEY_PROVIDER is already present in initialDidLogEntry.
+                .build()
+                // The versionTime for each log entry MUST be greater than the previous entry’s time.
+                // The versionTime of the last entry MUST be earlier than the current time.
+                .updateDidLog(initialDidLogEntry, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))); // MUT
 
-        try {
-            nextLogEntry = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
-                                    .setAssertionMethods(TEST_ASSERTION_METHODS)
-                                    .setAuthentications(TEST_AUTHENTICATIONS)
-                            ,TEST_CRYPTO_SUITE_JKS)// using a whole another verification key provider
-                    // CAUTION No need for explicit call of method: .updateKeys(Set.of(new File("src/test/data/public.pem")))
-                    //         The updateKey matching VERIFICATION_METHOD_KEY_PROVIDER is already present in initialDidLogEntry.
-                    .build()
-                    // The versionTime for each log entry MUST be greater than the previous entry’s time.
-                    // The versionTime of the last entry MUST be earlier than the current time.
-                    .updateDidLog(updatedDidLog.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1)); // MUT
-
-        } catch (Exception e) {
-            fail(e);
-        }
 
         assertDidLogEntry(nextLogEntry);
 
         // At this point should be all fine with the nextLogEntry i.e. it is sufficient just to check on updateKeys
-        var params = JsonParser.parseString(nextLogEntry).getAsJsonObject().get("parameters").getAsJsonObject();
+        var didLogEntry = nextLogEntry.lines().reduce((first, second) -> second).get();
+        var params = JsonParser.parseString(didLogEntry).getAsJsonObject().get("parameters").getAsJsonObject();
         assertFalse(params.has(NamedDidMethodParameters.UPDATE_KEYS)); // no new updateKeys, really
 
-        updatedDidLog.append(nextLogEntry).append(System.lineSeparator());
-
-        var finalUpdatedDidLog = updatedDidLog.toString().trim(); // trimming due to a closing line separator
-        // System.out.println(finalUpdatedDidLog); // checkpoint
         assertDoesNotThrow(() -> {
-            assertEquals(2, finalUpdatedDidLog.lines().count()); // there should be another entry i.e. one more
-            WebVerifiableHistory.resolveLog(finalUpdatedDidLog); // checks validity
+            assertEquals(2, nextLogEntry.lines().count()); // there should be another entry i.e. one more
+            WebVerifiableHistory.resolveLog(nextLogEntry); // checks validity
         });
     }
 
@@ -163,12 +151,7 @@ class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
         // While active, the properties 'nextKeyHashes' and 'updateKeys' MUST be present in all log entries.
         assertTrue(JsonParser.parseString(initialDidLogEntry).getAsJsonObject().get("parameters").getAsJsonObject().has(NamedDidMethodParameters.NEXT_KEY_HASHES)); // denotes key pre-rotation
 
-        AtomicReference<String> nextLogEntry = new AtomicReference<>();
-        // CAUTION The line separator is appended intentionally - to be able to reproduce the case with multiple line separators
-        StringBuilder updatedDidLog = new StringBuilder(initialDidLogEntry).append(System.lineSeparator());
-
-        assertDoesNotThrow(() -> {
-            nextLogEntry.set(WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
+        var nextLogEntry  = assertDoesNotThrow(() -> WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
                                     .setAssertionMethods(TEST_ASSERTION_METHODS)
                                     .setAuthentications(TEST_AUTHENTICATIONS),
                             TEST_CRYPTO_SUITE_JKS)// using a whole another verification key provider
@@ -182,19 +165,16 @@ class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
                     .build()
                     // The versionTime for each log entry MUST be greater than the previous entry’s time.
                     // The versionTime of the last entry MUST be earlier than the current time.
-                    .updateDidLog(updatedDidLog.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))); // MUT
-        });
+                    .updateDidLog(initialDidLogEntry, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))); // MUT
 
-        assertDidLogEntry(nextLogEntry.get());
+        assertDidLogEntry(nextLogEntry);
 
         // Once the nextKeyHashes parameter has been set to a non-empty array, Key Pre-Rotation is active.
         // While active, the properties nextKeyHashes and updateKeys MUST be present in all log entries.
-        var params = JsonParser.parseString(nextLogEntry.get()).getAsJsonObject().get("parameters").getAsJsonObject();
+        var params = JsonParser.parseString(nextLogEntry.lines().reduce((first, second) -> second).get()).getAsJsonObject().get("parameters").getAsJsonObject();
         assertTrue(params.has(NamedDidMethodParameters.UPDATE_KEYS));
 
-        updatedDidLog.append(nextLogEntry.get()).append(System.lineSeparator());
-
-        var finalUpdatedDidLog = updatedDidLog.toString().trim(); // trimming due to a closing line separator
+        var finalUpdatedDidLog = nextLogEntry.toString().trim(); // trimming due to a closing line separator
         assertDoesNotThrow(() -> {
             assertEquals(2, finalUpdatedDidLog.lines().count()); // there should be another entry i.e. one more
             var did = WebVerifiableHistory.resolveLog(finalUpdatedDidLog);
@@ -259,21 +239,15 @@ class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
     @Test
     void testUpdateDidLogWithKeyAlternation() {
         // Also features an updateKey matching TEST_VERIFICATION_METHOD_KEY_PROVIDER_JKS
-        AtomicReference<String> initialDidLogEntry = new AtomicReference<>();
-        assertDoesNotThrow(() -> {
-            initialDidLogEntry.set(buildInitialWebVerifiableHistoryDidLogEntry(
+        var initialDidLogEntry = assertDoesNotThrow(() -> buildInitialWebVerifiableHistoryDidLogEntry(
                     new EdDsaJcs2022VcDataIntegrityCryptographicSuite(TEST_KEYS[0][0])));
-        });
 
-        assertTrue(JsonParser.parseString(initialDidLogEntry.get()).getAsJsonObject().get("parameters").getAsJsonObject().has("updateKeys")); // denotes key pre-rotation
+        assertTrue(JsonParser.parseString(initialDidLogEntry).getAsJsonObject().get("parameters").getAsJsonObject().has("updateKeys")); // denotes key pre-rotation
 
-        AtomicReference<String> nextLogEntry = new AtomicReference<>();
         // CAUTION The line separator is appended intentionally - to be able to reproduce the case with multiple line separators
-        StringBuilder updatedDidLog = new StringBuilder(initialDidLogEntry.get()).append(System.lineSeparator());
 
-        assertDoesNotThrow(() -> {
-            // using already available verification method key provider
-            nextLogEntry.set(WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
+        // using already available verification method key provider
+        var updatedDidLog = assertDoesNotThrow(() -> WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
                                     .setAssertionMethods(TEST_ASSERTION_METHODS)
                                     .setAuthentications(TEST_AUTHENTICATIONS),
                             TEST_CRYPTO_SUITE_JKS)
@@ -282,17 +256,12 @@ class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
                     .build()
                     // The versionTime for each log entry MUST be greater than the previous entry’s time.
                     // The versionTime of the last entry MUST be earlier than the current time.
-                    .updateDidLog(updatedDidLog.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))); // MUT
-        });
+                    .updateDidLog(initialDidLogEntry, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1))); // MUT
 
-        assertDidLogEntry(nextLogEntry.get());
+        assertDidLogEntry(updatedDidLog);
 
-        // At this point should be all fine with the nextLogEntry
-
-        updatedDidLog.append(nextLogEntry.get()).append(System.lineSeparator());
 
         var finalUpdatedDidLog = updatedDidLog.toString().trim(); // trimming due to a closing line separator
-        //System.out.println(finalUpdatedDidLog); // checkpoint
 
         assertDoesNotThrow(() -> {
             assertEquals(2, finalUpdatedDidLog.lines().count()); // there should be another entry i.e. one more
@@ -322,18 +291,16 @@ class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
                 TEST_CRYPTO_SUITE_JKS,
         };
 
-        AtomicReference<StringBuilder> updatedDidLog = new AtomicReference<>();
         int totalEntriesCount = 5;
-        assertDoesNotThrow(() -> {
-
+        var updatedDidLog = assertDoesNotThrow(() -> {
             // CAUTION The line separator is appended intentionally - to be able to reproduce the case with multiple line separators
-            updatedDidLog.set(new StringBuilder(initialDidLogEntry).append(System.lineSeparator()));
+            var didLog = initialDidLogEntry;
             for (int i = 2; i < totalEntriesCount + 1; i++) { // update DID log by adding several new entries
 
                 // Alternate between available key providers
                 var cryptoSuite = cryptoSuites[i % 2];
 
-                var nextLogEntry = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
+                didLog = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
                                         .setAssertionMethods(Set.of(VerificationMethod.ofPEMPath("my-assert-key-0" + i, Path.of(TEST_DATA_PATH_PREFIX + "assert-key-01.pub"))))
                                         .setAuthentications(Set.of(VerificationMethod.ofPEMPath("my-auth-key-0" + i, Path.of(TEST_DATA_PATH_PREFIX + "auth-key-01.pub")))),
                                 cryptoSuite)// different for odd and even entries (key alternation)
@@ -342,13 +309,11 @@ class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
                         .build()
                         // The versionTime for each log entry MUST be greater than the previous entry’s time.
                         // The versionTime of the last entry MUST be earlier than the current time.
-                        .updateDidLog(updatedDidLog.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(i - 1)); // MUT
+                        .updateDidLog(didLog, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(i - 1)); // MUT
 
-                assertDidLogEntry(nextLogEntry);
-
-                updatedDidLog.get().append(nextLogEntry).append(System.lineSeparator());
+                assertDidLogEntry(didLog);
             }
-
+            return didLog;
         });
 
         var finalUpdatedDidLog = updatedDidLog.toString().trim(); // trimming due to a closing line separator
@@ -368,15 +333,12 @@ class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
 
         assertTrue(JsonParser.parseString(initialDidLogEntry).getAsJsonObject().get("parameters").getAsJsonObject().has("updateKeys")); // denotes key pre-rotation
 
-        AtomicReference<StringBuilder> updatedDidLog = new AtomicReference<>();
         // CAUTION The line separator is appended intentionally - to be able to reproduce the case with multiple line separators
-        updatedDidLog.set(new StringBuilder(initialDidLogEntry).append(System.lineSeparator()));
-        assertDoesNotThrow(() -> {
-
+        var updatedDidLog = assertDoesNotThrow(() -> {
+            var didLog = initialDidLogEntry;
             // Update DID log by adding as many entries as there are keys. Keep "rotating" keys while updating
             for (int i = 2; i < TEST_KEY_FILES.length + 1; i++) {
-
-                String nextLogEntry = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
+                didLog = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
                                         .setAssertionMethods(Set.of(VerificationMethod.ofPEMPath("my-assert-key-0" + i, Path.of(TEST_DATA_PATH_PREFIX + "assert-key-01.pub"))))
                                         .setAuthentications(Set.of(VerificationMethod.ofPEMPath("my-auth-key-0" + i, Path.of(TEST_DATA_PATH_PREFIX + "auth-key-01.pub")))),
                                 TEST_CRYPTO_SUITES[i - 2])// rotate to the key defined by the previous entry
@@ -397,19 +359,15 @@ class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
                         .build()
                         // The versionTime for each log entry MUST be greater than the previous entry’s time.
                         // The versionTime of the last entry MUST be earlier than the current time.
-                        .updateDidLog(updatedDidLog.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(i - 1)); // MUT
-
-                assertDidLogEntry(nextLogEntry);
-
-                updatedDidLog.get().append(nextLogEntry).append(System.lineSeparator());
+                        .updateDidLog(didLog.toString(), ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(i - 1)); // MUT
+                assertDidLogEntry(didLog);
             }
+            return didLog;
         });
 
-        var finalUpdatedDidLog = updatedDidLog.toString().trim(); // trimming due to a closing line separator
-        //System.out.println(finalUpdatedDidLog); // checkpoint
         assertDoesNotThrow(() -> {
-            assertEquals(TEST_KEY_FILES.length, finalUpdatedDidLog.lines().count()); // the loop should have created that many
-            WebVerifiableHistory.resolveLog(finalUpdatedDidLog);
+            assertEquals(TEST_KEY_FILES.length, updatedDidLog.lines().count()); // the loop should have created that many
+            WebVerifiableHistory.resolveLog(updatedDidLog);
         });
     }
 

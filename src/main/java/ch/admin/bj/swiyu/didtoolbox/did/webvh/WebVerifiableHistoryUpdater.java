@@ -120,6 +120,7 @@ public class WebVerifiableHistoryUpdater {
      * @throws VcDataIntegrityCryptographicSuiteException
      */
     public String updateDidLog(String didLog, ZonedDateTime zdt) throws WebVerifiableHistoryException, VcDataIntegrityCryptographicSuiteException {
+        didLog = didLog.trim();
         var builder = new WebVerifiableHistory(this.didDocumentBuilder);
 
         var did = WebVerifiableHistory.resolveLog(didLog);

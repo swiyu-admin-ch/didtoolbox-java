@@ -248,30 +248,25 @@ MCowBQYDK2VwAyEAy+TrjsokNmoMEyOPm/6e9Vw+CPP3KAAKd9D9ZKsE/hM=
 
     protected static String buildWebVhDidLog(VcDataIntegrityCryptographicSuite cryptoSuite) {
 
-        var updatedDidLog = new StringBuilder(buildInitialWebVerifiableHistoryDidLogEntry(cryptoSuite));
+        var initialDidLog = buildInitialWebVerifiableHistoryDidLogEntry(cryptoSuite);
 
-        assertDoesNotThrow(() -> {
-
+        return assertDoesNotThrow(() -> {
+            var didLog = initialDidLog;
             for (int i = 2; i < 5; i++) { // update DID log by adding several new entries
 
                 // The versionTime for each log entry MUST be greater than the previous entry’s time.
                 // The versionTime of the last entry MUST be earlier than the current time.
                 Thread.sleep(1000);
 
-                var nextLogEntry = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
+                didLog = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
                                         .setAssertionMethods(Set.of(VerificationMethod.ofPEMPath("my-assert-key-0" + i, Path.of(TEST_DATA_PATH_PREFIX + "assert-key-01.pub"))))
                                         .setAuthentications(Set.of(VerificationMethod.ofPEMPath("my-auth-key-0" + i, Path.of(TEST_DATA_PATH_PREFIX + "auth-key-01.pub")))),
                                 cryptoSuite)
                         .build()
-                        .updateDidLog(updatedDidLog.toString());
-
-                updatedDidLog.append(System.lineSeparator()).append(nextLogEntry);
+                        .updateDidLog(didLog);
             }
+            return didLog;
         });
-
-        //System.out.println(updatedDidLog);
-
-        return updatedDidLog.toString();
     }
 
     protected static byte[] decodeEncodedKey(byte[] encodedKey) {

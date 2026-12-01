@@ -65,9 +65,7 @@ abstract class AbstractCommandParametersValidatorTest {
 
             Thread.sleep(Duration.ofSeconds(1));
 
-            var updatedDidLog = initialDidLogEntry +
-                    System.lineSeparator() +
-                    WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
+            var updatedDidLog = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
                             .setAssertionMethods(TEST_ASSERTION_METHODS)
                             .setAuthentications(TEST_AUTHENTICATIONS),
                             TEST_CRYPTO_SUITE

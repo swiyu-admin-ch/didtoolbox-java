@@ -41,8 +41,7 @@ class DidLogFileParameterValidatorTest extends AbstractUtilTestBase {
     }
 
     private static String deactivate(String didLog, DidMethodEnum didMethod) throws VcDataIntegrityCryptographicSuiteException, InterruptedException, WebVerifiableHistoryException {
-        return didLog + System.lineSeparator()
-                + WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE_JKS).build().deactivateDidLog(didLog);
+        return WebVerifiableHistoryDeactivator.builder(TEST_CRYPTO_SUITE_JKS).build().deactivateDidLog(didLog);
     }
 
     @Test

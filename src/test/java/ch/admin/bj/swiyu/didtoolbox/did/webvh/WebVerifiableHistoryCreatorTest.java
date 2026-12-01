@@ -18,7 +18,6 @@ import java.net.URL;
 import java.nio.file.Path;
 import java.time.ZonedDateTime;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -103,21 +102,18 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     @ParameterizedTest(name = "For identifierRegistryUrl: {0}")
     @MethodSource("identifierRegistryUrl")
     void testCreateDidLogWithMultipleUpdateKeys(URL identifierRegistryUrl) {
-        AtomicReference<String> didLogEntry = new AtomicReference<>();
-        assertDoesNotThrow(() -> {
-            // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+        // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
+        var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
                     .setAuthentications(TEST_AUTHENTICATIONS)
                     .setAssertionMethods(TEST_ASSERTION_METHODS),
                 new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
                     .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
                     .build()
                     .createDidLog(identifierRegistryUrl)); // MUT
-        });
 
-        assertDidLogEntry(didLogEntry.get());
+        assertDidLogEntry(didLogEntry);
 
-        var params = JsonParser.parseString(didLogEntry.get()).getAsJsonObject().get("parameters").getAsJsonObject();
+        var params = JsonParser.parseString(didLogEntry).getAsJsonObject().get("parameters").getAsJsonObject();
         assertFalse(params.get(NamedDidMethodParameters.UPDATE_KEYS).getAsJsonArray().isEmpty());
         assertEquals(2, params.get(NamedDidMethodParameters.UPDATE_KEYS).getAsJsonArray().size()); // Effectively, it is only 2 distinct keys
     }
@@ -127,23 +123,19 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     @MethodSource("identifierRegistryUrl")
     void testCreateDidLogWithMultipleUpdateKeysAndActivatedPrerotation(URL identifierRegistryUrl) throws UpdateKeysDidMethodParameterException, NextKeyHashesDidMethodParameterException {
 
-        AtomicReference<String> didLogEntry = new AtomicReference<>();
-
-        assertDoesNotThrow(() -> {
-            // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+        // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
+        var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
                             .setAuthentications(TEST_AUTHENTICATIONS)
                             .setAssertionMethods(TEST_ASSERTION_METHODS),
                         new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
                     .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem"))))
                     .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding one of the 'updateKeys'
                     .build()
-                    .createDidLog(identifierRegistryUrl)); // MUT
-        });
+                    .createDidLog(identifierRegistryUrl));
 
-        assertDidLogEntry(didLogEntry.get());
+        assertDidLogEntry(didLogEntry);
 
-        var params = JsonParser.parseString(didLogEntry.get()).getAsJsonObject().get("parameters").getAsJsonObject();
+        var params = JsonParser.parseString(didLogEntry).getAsJsonObject().get("parameters").getAsJsonObject();
         assertFalse(params.get(NamedDidMethodParameters.UPDATE_KEYS).getAsJsonArray().isEmpty());
         assertEquals(2, params.get(NamedDidMethodParameters.UPDATE_KEYS).getAsJsonArray().size()); // Effectively, it is only 2 distinct keys...
         assertFalse(params.get(NamedDidMethodParameters.NEXT_KEY_HASHES).getAsJsonArray().isEmpty());
@@ -158,11 +150,8 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     @MethodSource("identifierRegistryUrl")
     void testCreateDidLogWithMultipleUpdateKeysAndActivatedPrerotation2(URL identifierRegistryUrl) {
         // Now, try activating prerotation by adding a hash of whole another key to be used in the future
-        AtomicReference<String> didLogEntry = new AtomicReference<>();
-
-        assertDoesNotThrow(() -> {
-            // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+        // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
+        var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
                             .setAuthentications(TEST_AUTHENTICATIONS)
                             .setAssertionMethods(TEST_ASSERTION_METHODS),
                 new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
@@ -170,11 +159,10 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
                     .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding another key for the future
                     .build()
                     .createDidLog(identifierRegistryUrl)); // MUT
-        });
 
-        assertDidLogEntry(didLogEntry.get());
+        assertDidLogEntry(didLogEntry);
 
-        var params = JsonParser.parseString(didLogEntry.get()).getAsJsonObject().get("parameters").getAsJsonObject();
+        var params = JsonParser.parseString(didLogEntry).getAsJsonObject().get("parameters").getAsJsonObject();
         assertFalse(params.get(NamedDidMethodParameters.UPDATE_KEYS).getAsJsonArray().isEmpty());
         assertEquals(2, params.get(NamedDidMethodParameters.UPDATE_KEYS).getAsJsonArray().size()); // Effectively, it is only 2 distinct keys...
         assertFalse(params.get(NamedDidMethodParameters.NEXT_KEY_HASHES).getAsJsonArray().isEmpty());
@@ -188,22 +176,19 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     @MethodSource("identifierRegistryUrl")
     void testCreateDidLogWithMultipleUpdateKeysAndActivatedPrerotation3(URL identifierRegistryUrl) throws UpdateKeysDidMethodParameterException, NextKeyHashesDidMethodParameterException {
         // Now, try activating prerotation by adding a hash of whole another key to be used in the future
-        AtomicReference<String> didLogEntry = new AtomicReference<>();
-        assertDoesNotThrow(() -> {
-            // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+        // Note that all keys will all be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
+        var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
                                     .setAuthentications(TEST_AUTHENTICATIONS)
                                     .setAssertionMethods(TEST_ASSERTION_METHODS),
                             TEST_CRYPTO_SUITE_JKS)
                     .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(Path.of("src/test/data/public.pem")))) // it matches the signing key, thus it should not be added to 'updateKeys'
                     .nextKeyHashes(Set.of(NextKeyHashesDidMethodParameter.of(Path.of("src/test/data/public01.pem")))) // activate prerotation by adding one of the 'updateKeys'
                     .build()
-                    .createDidLog(identifierRegistryUrl)); // MUT
-        });
+                    .createDidLog(identifierRegistryUrl));
 
-        assertDidLogEntry(didLogEntry.get());
+        assertDidLogEntry(didLogEntry);
 
-        var params = JsonParser.parseString(didLogEntry.get()).getAsJsonObject().get("parameters").getAsJsonObject();
+        var params = JsonParser.parseString(didLogEntry).getAsJsonObject().get("parameters").getAsJsonObject();
         assertFalse(params.get(NamedDidMethodParameters.UPDATE_KEYS).getAsJsonArray().isEmpty());
         assertEquals(1, params.get(NamedDidMethodParameters.UPDATE_KEYS).getAsJsonArray().size()); // Effectively, it is one single keys...
         assertFalse(params.get(NamedDidMethodParameters.NEXT_KEY_HASHES).getAsJsonArray().isEmpty());
@@ -216,19 +201,16 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     @ParameterizedTest(name = "For identifierRegistryUrl: {0}")
     @MethodSource("identifierRegistryUrl")
     void testCreateDidLogUsingJKS(URL identifierRegistryUrl) {
-        AtomicReference<String> didLogEntry = new AtomicReference<>();
-        assertDoesNotThrow(() -> {
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+        var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
                                     .setAuthentications(TEST_AUTHENTICATIONS)
                                     .setAssertionMethods(TEST_ASSERTION_METHODS),
                             TEST_CRYPTO_SUITE_JKS)
                     .build()
-                    .createDidLog(identifierRegistryUrl)); // MUT
-        });
+                    .createDidLog(identifierRegistryUrl));
 
-        assertDidLogEntry(didLogEntry.get());
+        assertDidLogEntry(didLogEntry);
 
-        var didDoc = JsonParser.parseString(didLogEntry.get()).getAsJsonObject().get("state").getAsJsonObject();
+        var didDoc = JsonParser.parseString(didLogEntry).getAsJsonObject().get("state").getAsJsonObject();
         assertTrue(didDoc.get("authentication").isJsonArray());
         var authentication = didDoc.get("authentication").getAsJsonArray();
         assertTrue(authentication.get(0).getAsString().endsWith("#my-auth-key-01"));
@@ -245,20 +227,17 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     @ParameterizedTest(name = "For identifierRegistryUrl: {0}")
     @MethodSource("identifierRegistryUrl")
     void testCreateDidLogUsingJksWithExternalVerificationMethodKeys(URL identifierRegistryUrl) { // https://www.w3.org/TR/did-core/#assertion
-        AtomicReference<String> didLogEntry = new AtomicReference<>();
-        assertDoesNotThrow(() -> {
-            didLogEntry.set(WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+        var didLogEntry = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
                                     .setAssertionMethods(TEST_ASSERTION_METHODS)
                                     .setAuthentications(TEST_AUTHENTICATIONS),
                             TEST_CRYPTO_SUITE_JKS)
                     .build()
                     // CAUTION datetime is set explicitly here just to be able to get a deterministic output
-                    .createDidLog(identifierRegistryUrl, ZonedDateTime.parse("2012-12-12T12:12:12Z"))); // MUT
-        });
+                    .createDidLog(identifierRegistryUrl, ZonedDateTime.parse("2012-12-12T12:12:12Z")));
 
-        assertDidLogEntry(didLogEntry.get());
+        assertDidLogEntry(didLogEntry);
 
-        var didDoc = JsonParser.parseString(didLogEntry.get()).getAsJsonObject().get("state").getAsJsonObject();
+        var didDoc = JsonParser.parseString(didLogEntry).getAsJsonObject().get("state").getAsJsonObject();
         assertTrue(didDoc.get("authentication").isJsonArray());
         var authentication = didDoc.get("authentication").getAsJsonArray();
         assertTrue(authentication.get(0).getAsString().endsWith("#my-auth-key-01"));
@@ -272,7 +251,7 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
 
         assertTrue("""
                 {"versionId":"1-QmdFbTY7oG4JeMvF3xMu5TurE1YEG5HtZcmDWJz6HjPh7b","versionTime":"2012-12-12T12:12:12Z","parameters":{"method":"did:webvh:1.0","scid":"QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7","portable":false,"updateKeys":["z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP"]},"state":{"id":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","profile_version":"swiss-profile-anchor:1.0.0","authentication":["did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-auth-key-01"],"assertionMethod":["did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-assert-key-01"],"verificationMethod":[{"id":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-auth-key-01","controller":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"my-auth-key-01","x":"-MUDoZjNImUbo0vNmdAqhAOPdJoptUC0tlK9xvLrqDg","y":"Djlu_TF69xQF5_L3px2FmCDQksM_fIp6kKbHRQLVIb0"}},{"id":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#my-assert-key-01","controller":"did:webvh:QmcdhxoCTGiRN6g3TJvT2iWwpeZrT43y93XZvKVEtvhNs7:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"my-assert-key-01","x":"wdET0dp6vq59s1yyVh_XXyIPPU9Co7PlcTPMRRXx85Y","y":"eThC9-NetN-oXA5WU0Dn0eed7fgHtsXs2E3mU82pA9k"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2012-12-12T12:12:12Z","verificationMethod":"did:key:z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP#z6MkvdAjfVZ2CWa38V2VgZvZVjSkENZpiuiV5gyRKsXDA8UP","proofPurpose":"assertionMethod","proofValue":"z4Fw8t6e6m5THuPyWmY1shAUKonoVgUzbGFLareXfeLc8drNVJe6AiwbdLXJRVSSTJbTQVsgKcYSt7g7skHENuXtp"}]}
-                """.contains(didLogEntry.get()));
+                """.contains(didLogEntry));
     }
 
     @DisplayName("Building DID log entry without cryptographic suite (or verification material) throws NullPointerException")
