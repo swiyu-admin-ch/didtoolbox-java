@@ -67,8 +67,8 @@ public interface ProofOfPossessionJWSSigner extends JWSSigner {
             if (keyPair.getPublic() instanceof ECPublicKey) {
                 return new EcP256ProofOfPossessionJWSSigner(keyPair, kid);
             }
-        } catch (IllegalArgumentException ignore) {
-        } // NOPMD: try EdDsa as fallback
+        } catch (IllegalArgumentException ignore) {// NOPMD: try EdDsa as fallback
+        }
 
         var signer = new EdDsaJcs2022JWSSigner(path);
         return of(signer, kid, JWSAlgorithm.EdDSA);

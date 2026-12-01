@@ -121,7 +121,7 @@ public class WebVerifiableHistoryUpdater {
      * @throws VcDataIntegrityCryptographicSuiteException
      */
     public String updateDidLog(String didLog, ZonedDateTime zdt) throws WebVerifiableHistoryException, VcDataIntegrityCryptographicSuiteException {
-        didLog = didLog.trim();
+        didLog = didLog.trim(); //NOPMD: reassigning is okay for trimming
         var builder = new WebVerifiableHistory(this.didDocumentBuilder);
 
         var did = WebVerifiableHistory.resolveLog(didLog);

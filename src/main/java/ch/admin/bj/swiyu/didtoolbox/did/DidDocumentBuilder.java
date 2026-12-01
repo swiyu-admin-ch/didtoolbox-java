@@ -45,7 +45,7 @@ public class DidDocumentBuilder {
         return this;
     }
 
-    private Set<VerificationMethod> assertionMethods = Set.of();
+    private Set<VerificationMethod> assertionMethods = Set.of(); //NOPMD ignore, same name for builder pattern
 
     /**
      * Adds <a href="https://www.w3.org/TR/did-1.0/#verification-material">verification material</a> to the resulting
@@ -56,7 +56,7 @@ public class DidDocumentBuilder {
         return this;
     }
 
-    private Set<VerificationMethod> authentications = Set.of();
+    private Set<VerificationMethod> authentications = Set.of(); //NOPMD ignore, same name for builder pattern
 
     /**
      * Initializes a new {@link DidDocumentBuilder} with no verification methods.

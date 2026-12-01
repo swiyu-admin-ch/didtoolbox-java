@@ -105,7 +105,7 @@ public class WebVerifiableHistoryDeactivator {
      * @throws InterruptedException                       if it fails to wait one second to create the 2nd entry in case of key pre-rotation.
      */
     public String deactivateDidLog(String didLog, ZonedDateTime zdt) throws WebVerifiableHistoryException, VcDataIntegrityCryptographicSuiteException, InterruptedException {
-        didLog = didLog.trim();
+        didLog = didLog.trim(); //NOPMD: reassigning is okay for trimming
         var builder = new WebVerifiableHistory(new DidDocumentBuilder());
 
         var did = WebVerifiableHistory.resolveLog(didLog);
@@ -122,7 +122,7 @@ public class WebVerifiableHistoryDeactivator {
 
             didLog = updater.updateDidLog(didLog, zdt);
 
-            zdt.plusSeconds(1);
+            zdt = zdt.plusSeconds(1); //NOPMD
             Thread.sleep(Duration.ofSeconds(1));
         } else {
             if (!did.getDidMethodParameters().get("updateKeys").getStringArrayValue().contains(this.cryptographicSuite.getVerificationKeyMultibase())) {

@@ -51,13 +51,13 @@ public class PrimusEdDsaJcs2022VcDataIntegrityCryptographicSuite implements VcDa
             throw new IllegalArgumentException("No default JCE provider installed: " + DEFAULT_JCE_PROVIDER_NAME);
         }
 
-        sanityCheck();
+        sanityCheck(); //NOPMD ignore
     }
 
     /**
      * The only public constructor of the class, capable of loading an already existing key material directly from a Securosys Primus HSM (cluster).
      */
-    public PrimusEdDsaJcs2022VcDataIntegrityCryptographicSuite(PrimusKeyStoreLoader primus, String alias, char[] password)
+    public PrimusEdDsaJcs2022VcDataIntegrityCryptographicSuite(PrimusKeyStoreLoader primus, String alias, char[] password) //NOPMD ignore
             throws UnrecoverableEntryException, KeyStoreException, NoSuchAlgorithmException, KeyException {
         this(primus.loadKeyPair(alias, password), primus.getKeyStore().getProvider());
     }
@@ -159,7 +159,7 @@ public class PrimusEdDsaJcs2022VcDataIntegrityCryptographicSuite implements VcDa
      * @throws UnrecoverableEntryException ...
      * @throws KeyException                ...
      */
-    private static PrimusEdDsaJcs2022VcDataIntegrityCryptographicSuite createFromKeyStore(KeyStore keyStore, String alias, String password)
+    private static PrimusEdDsaJcs2022VcDataIntegrityCryptographicSuite createFromKeyStore(KeyStore keyStore, String alias, String password)//NOPMD ignore
             throws KeyStoreException, NoSuchAlgorithmException, UnrecoverableEntryException, KeyException {
 
         if (!keyStore.isKeyEntry(alias)) {

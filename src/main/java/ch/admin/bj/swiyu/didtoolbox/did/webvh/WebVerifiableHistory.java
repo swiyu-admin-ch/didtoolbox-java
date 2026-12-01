@@ -67,7 +67,7 @@ public class WebVerifiableHistory {
      * Specifies if the document is deactivated, allowing no more updates to the DID log.
      */
     @Setter
-    private boolean isDeactivated = false;
+    private boolean isDeactivated = false; //NOPMD ignore, explicitly setting default to false
 
     /**
      * Sets the [ttl] <a href="https://identity.foundation/didwebvh/v1.0/#didwebvh-did-method-parameters">DID method parameters</a>.
@@ -174,7 +174,7 @@ public class WebVerifiableHistory {
             didLogEntryJson.add(DID_LOG_ENTRY_JSON_PROPERTY_PROOF, proofs);
 
             return didLog + System.lineSeparator() + didLogEntryJson;
-        } catch (IllegalStateException e) {
+        } catch (IllegalStateException e) {//NOPMD
             throw new WebVerifiableHistoryException("Provided DID Log is not a valid WEBVH log", e);
         } catch (JsonSyntaxException e) {
             throw new WebVerifiableHistoryException("Provided DID log is malformed.", e);
@@ -281,7 +281,7 @@ public class WebVerifiableHistory {
      * @return
      */
     private String buildInitialDid(DidMethodEnum method, URL identifierRegistryUrl) {
-        var did = "%s:{SCID}:%s".formatted(DidMethodEnum.WEBVH_1_0.getPrefix(), identifierRegistryUrl.getHost());
+        var did = "%s:{SCID}:%s".formatted(method.getPrefix(), identifierRegistryUrl.getHost());
         int port = identifierRegistryUrl.getPort(); // the port number, or -1 if the port is not set
         if (port != -1) {
             did = "%s%%3A%d".formatted(did, port);

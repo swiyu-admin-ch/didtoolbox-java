@@ -63,7 +63,6 @@ public class ProofOfPossessionVerifier {
         this.didDoc = didDoc;
     }
 
-    @SuppressWarnings("PMD.PreserveStackTrace")
     public ProofOfPossessionVerifier(String didLog) throws ProofOfPossessionVerifierException {
         try {
             this.didDoc = WebVerifiableHistory.resolveLog(didLog).getDidDoc();
@@ -98,7 +97,7 @@ public class ProofOfPossessionVerifier {
      * @throws ProofOfPossessionVerifierException is thrown in case the JWT is invalid, containing more details as to why
      * @see <a href="https://datatracker.ietf.org/doc/html/rfc7800">Proof-of-Possession Key Semantics for JSON Web Tokens (JWTs)</a>
      */
-    @SuppressWarnings("PMD.CyclomaticComplexity") // function doesn't contain complicated logic
+    @SuppressWarnings({"PMD.CognitiveComplexity", "PMD.CyclomaticComplexity"}) // function doesn't contain complicated logic
     public void verify(SignedJWT signedJWT, String nonce) throws ProofOfPossessionVerifierException {
         // Verify alg
         var algorithm = signedJWT.getHeader().getAlgorithm();
@@ -120,8 +119,8 @@ public class ProofOfPossessionVerifier {
             var objectMapper = new ObjectMapper();
             var jwkString = objectMapper.writeValueAsString(key);
             jwk = JWK.parse(jwkString);
-        } catch (DidSidekicksException ignore) {
-            throw ProofOfPossessionVerifierException.keyMismatch(kid);
+        } catch (DidSidekicksException ignore) { //NOPMD
+            throw ProofOfPossessionVerifierException.keyMismatch(kid); //NOPMD, stacktrace is not necessary
         } catch (ParseException | JsonProcessingException e) {
             throw ProofOfPossessionVerifierException.unparsable(e);
         }

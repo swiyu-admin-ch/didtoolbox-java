@@ -22,12 +22,10 @@ import java.util.Set;
  *
  * @since 1.8.0
  */
-@SuppressWarnings("PMD.ImplicitFunctionalInterface")
 public interface VcDataIntegrityCryptographicSuite {
     String DATA_INTEGRITY_PROOF = "DataIntegrityProof";
     String EDDSA_JCS_2022 = "eddsa-jcs-2022";
     String DID_KEY = "did:key:";
-    String PROOF_PURPOSE_AUTHENTICATION = "authentication";
     String PROOF_PURPOSE_ASSERTION_METHOD = "assertionMethod";
 
     /**

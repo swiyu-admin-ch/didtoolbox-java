@@ -50,7 +50,6 @@ public enum ExitCode {
         return value;
     }
 
-    @SuppressWarnings("PMD.CyclomaticComplexity")
     static ExitCode of(Throwable throwable) {
         for (var t = throwable; t != null; t = t.getCause()) {
             if (t instanceof IOException || t instanceof KeyStoreException || t instanceof PrimusKeyStoreInitializationException) {

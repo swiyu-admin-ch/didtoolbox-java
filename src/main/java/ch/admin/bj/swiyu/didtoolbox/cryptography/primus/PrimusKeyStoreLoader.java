@@ -43,7 +43,7 @@ public class PrimusKeyStoreLoader {
      * @throws PrimusKeyStoreInitializationException
      */
     public PrimusKeyStoreLoader() throws PrimusKeyStoreInitializationException {
-        this.keyStore = initKeyStore();
+        this.keyStore = initKeyStore(); //NOPMD
     }
 
     protected KeyStore initKeyStore() throws PrimusKeyStoreInitializationException {
@@ -92,7 +92,7 @@ public class PrimusKeyStoreLoader {
     @SuppressWarnings({"PMD.CognitiveComplexity", "PMD.CyclomaticComplexity"})
     public PrimusKeyStoreLoader(File credentials)
             throws CertificateException, IOException, NoSuchAlgorithmException, PrimusKeyStoreInitializationException {
-        this.keyStore = initKeyStore();
+        this.keyStore = initKeyStore(); //NOPMD ignore
 
         Properties props = null;
         if (credentials != null) {
@@ -122,7 +122,7 @@ public class PrimusKeyStoreLoader {
             if (port > (2 << 16) - 1) { // Max Unix port is max of an unsigned 16bit integer
                 throw new PrimusKeyStoreInitializationException("Securosys Primus HSM port is invalid.");
             }
-        } catch (NumberFormatException ignored) {
+        } catch (NumberFormatException ignored) { //NOPMD ignore
             throw new PrimusKeyStoreInitializationException("Securosys Primus HSM port is invalid.");
         }
         if (port < 0) {
@@ -177,7 +177,7 @@ public class PrimusKeyStoreLoader {
     public PrimusKeyStoreLoader(String host,
                                 int port,
                                 String user,
-                                char[] password)
+                                char[] password) //NOPMD ignore
             throws CertificateException, IOException, NoSuchAlgorithmException, PrimusKeyStoreInitializationException {
 
         this();
@@ -202,11 +202,10 @@ public class PrimusKeyStoreLoader {
         /**
          * Assembles a (byte) stream suitable for feeding (directly) into Primus' keystore.
          */
-        @SuppressWarnings("PMD.RelianceOnDefaultCharset")
         static byte[] build(String host,
                             int port,
                             String user,
-                            char[] password) {
+                            char[] password) { //NOPMD ignore
             // ad-hoc configuration - assemble a byte stream to feed into Primus' keystore
             final var baos = new ByteArrayOutputStream(1024);
             baos.writeBytes("com.securosys.primus.jce.credentials.host=".getBytes(StandardCharsets.UTF_8));
@@ -258,7 +257,7 @@ public class PrimusKeyStoreLoader {
      * @throws KeyException
      */
     @SuppressWarnings("PMD.UnusedAssignment")
-    public KeyPair loadKeyPair(String alias, char[] password)
+    public KeyPair loadKeyPair(String alias, char[] password) //NOPMD ignore
             throws UnrecoverableEntryException, KeyStoreException, NoSuchAlgorithmException, KeyException {
 
         var keyStore = this.getKeyStore();
