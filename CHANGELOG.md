@@ -2,9 +2,13 @@
 
 ## 2.3.1 - 
 
+
 ### Changed
 - POP JWTs now set in the header "alg" to "Ed25519" instead of "EdDSA" `(#1603)`
 - Verification methods of Ed25519 keys now include `alg` attribute set to `Ed25519` `(#1603)`
+
+### Fixed
+- Update keys can now be removed, even when some of the remaining keys are the same `(#1513)`
 
 ## 2.3.0 - 2026-07-31
 
