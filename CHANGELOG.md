@@ -8,7 +8,7 @@
 - Verification methods of Ed25519 keys now include `alg` attribute set to `Ed25519` `(#1603)`
 
 ### Fixed
-- Update keys can now be removed, even when some of the remaining keys are the same `(#1513)`
+- Individual TDW updates keys can be removed when setting new ones `(#1513)`
 
 ## 2.3.0 - 2026-07-31
 
