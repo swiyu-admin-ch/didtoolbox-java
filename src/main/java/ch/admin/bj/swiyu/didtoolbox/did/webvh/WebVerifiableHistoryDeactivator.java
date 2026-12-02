@@ -116,12 +116,7 @@ public class WebVerifiableHistoryDeactivator {
                 throw new WebVerifiableHistoryException("Provided signing key is not allowed to sign the provided DID log.");
             }
 
-            var updater = WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder(), this.cryptographicSuite)
-                    .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(cryptographicSuite.getVerificationKeyMultibase())))
-                    .build();
-
-            didLog = updater.updateDidLog(didLog, zdt);
-
+            didLog = createIntermediateLog(didLog, zdt);
             zdt = zdt.plusSeconds(1); //NOPMD
             Thread.sleep(Duration.ofSeconds(1));
         } else {
@@ -133,5 +128,11 @@ public class WebVerifiableHistoryDeactivator {
         builder.setUpdateKeys(Optional.of(Set.of()));
         builder.setDeactivated(true);
         return builder.build(didMethod, didLog, zdt, this.cryptographicSuite);
+    }
+
+    private String createIntermediateLog(String didLog, ZonedDateTime zdt) throws VcDataIntegrityCryptographicSuiteException, WebVerifiableHistoryException {
+        return WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder(), this.cryptographicSuite)
+                .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(cryptographicSuite.getVerificationKeyMultibase())))
+                .build().updateDidLog(didLog, zdt);
     }
 }
