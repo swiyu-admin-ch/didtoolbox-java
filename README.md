@@ -285,8 +285,9 @@ Usage: didtoolbox [options] [command] [command options]
         * --nonce, -n
             Text representation of the possession to be included in the proof
 
+            
 $ java -jar didtoolbox.jar -V
-didtoolbox 2.1.0
+didtoolbox 2.3.1
 ```
 
 ## Quickstart – Create Your First DID

@@ -1,7 +1,6 @@
 # DID Toolbox changelog
 
-## 2.3.1 - 
-
+## 2.3.1 -  2.12.2026
 
 ### Changed
 - POP JWTs now set in the header "alg" to "Ed25519" instead of "EdDSA" `(#1603)`
