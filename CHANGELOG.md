@@ -6,15 +6,11 @@
 - HTTP URLs for did logs are no longer allowed, must now be HTTPS `(#1037)`
 - `--verbose` CLI flag to print the full cause chain of an error `(#1034)`
 
-### Changed
-- Complete overhaul of internal package structure and refactoring of the toolbox.
-
 ### Removed
 - Create command option `--method-version, -m ` removed, because TDW creation has been removed, newly created did logs use `did:webvh:1.0` `(#1194)
 - Support for DID TDW has been removed along the strategy pattern used for a unified WEBVH/TDW interface `(#1032)`
 
 ### Fixed
-
 
 ### Changed
 - Generate per default Ed25519 keys instead of P-256 for authorization and assertion methods `(#1143)`
@@ -24,6 +20,7 @@
 - Merge VerificationMaterial into VerificationMethod `(#1197)`
 - CLI returns differentiated exit codes (`2` usage, `3` I/O/environment, `4` crypto/verification/DID log, `1` unexpected) and `--verbose` also prints the stack trace `(#1031)`
 - Internal: moved command execution from `JCommanderRunner` into the CLI command classes and key-source handling (PEM / JKS / Primus) into dedicated `KeyMaterialLoader` implementations in their own package `(#1033)`
+- Complete overhaul of internal package structure and refactoring of the toolbox.
 
 ### Removed
 - Unreachable duplicate Primus parameter validation `(#1029)`

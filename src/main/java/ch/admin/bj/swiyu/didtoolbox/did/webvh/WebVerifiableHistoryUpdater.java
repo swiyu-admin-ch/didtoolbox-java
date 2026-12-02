@@ -180,7 +180,7 @@ public class WebVerifiableHistoryUpdater {
 
         var currentUpdateKeys = parameters.get("updateKeys").getStringArrayValue().stream().map(s -> NextKeyHashesDidMethodParameter.of(s).getNextKeyHash()).collect(Collectors.toSet());
         for (var nextKeyHash : this.nextKeyHashes) {
-            if (currentUpdateKeys.contains(nextKeyHash)) {
+            if (currentUpdateKeys.contains(nextKeyHash.getNextKeyHash())) {
                 throw new WebVerifiableHistoryException("Rotating to currently used update key is not allowed.");
             }
         }

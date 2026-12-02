@@ -176,9 +176,7 @@ public class WebVerifiableHistory {
             return didLog + System.lineSeparator() + didLogEntryJson;
         } catch (IllegalStateException e) {//NOPMD
             throw new WebVerifiableHistoryException("Provided DID Log is not a valid WEBVH log", e);
-        } catch (JsonSyntaxException e) {
-            throw new WebVerifiableHistoryException("Provided DID log is malformed.", e);
-        } catch (DateTimeParseException e) {
+        } catch (JsonSyntaxException | DateTimeParseException | NumberFormatException e) {
             throw new WebVerifiableHistoryException("Provided DID log is malformed.", e);
         }
     }
