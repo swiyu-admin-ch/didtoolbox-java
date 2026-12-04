@@ -146,12 +146,12 @@ public interface VerificationMethod {
         try {
             var publicKey = PemUtils.parsePemPublicKey(new StringReader(pem));
             String jwkString = switch (publicKey) {
-                case ECPublicKey k -> parseEcJWK(kid, k);
-                case EdECPublicKey k -> parseEdJWK(kid, pem);
+                case ECPublicKey key -> parseEcJWK(kid, key);
+                case EdECPublicKey ignored -> parseEdJWK(kid, pem);
                 default -> throw new VerificationMethodException("provided pem is not supported.");
             };
             return buildJWKVerificationMethod(kid, jwkString);
-        } catch (IOException e) {
+        } catch (IOException e) { //NOPMD
             throw new VerificationMethodException(e);
         }
     }

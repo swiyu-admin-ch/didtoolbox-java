@@ -9,8 +9,9 @@ import com.nimbusds.jose.crypto.bc.BouncyCastleProviderSingleton;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-
-import java.io.*;
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.security.KeyPair;
@@ -38,7 +39,7 @@ class VerificationMethodTest {
         keyPairGenerator.initialize(256);
         KeyPair keyPair = keyPairGenerator.generateKeyPair();
 
-        var verificationMethod = VerificationMethod.ofEcPublicKey("example_kid",(ECPublicKey) keyPair.getPublic());
+        var verificationMethod = VerificationMethod.ofEcPublicKey("example_kid", (ECPublicKey) keyPair.getPublic());
         assertKid("example_kid", verificationMethod);
 
     }
@@ -82,11 +83,11 @@ class VerificationMethodTest {
     @Test
     void of_ecP256PemString_returnsVerificationMethod() {
         String ecP256Pem = """
-           -----BEGIN PUBLIC KEY-----
-           MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEwdET0dp6vq59s1yyVh/XXyIPPU9C
-           o7PlcTPMRRXx85Z5OEL3416036hcDlZTQOfR553t+Ae2xezYTeZTzakD2Q==
-           -----END PUBLIC KEY-----
-           """;
+                -----BEGIN PUBLIC KEY-----
+                MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEwdET0dp6vq59s1yyVh/XXyIPPU9C
+                o7PlcTPMRRXx85Z5OEL3416036hcDlZTQOfR553t+Ae2xezYTeZTzakD2Q==
+                -----END PUBLIC KEY-----
+                """;
         assertDoesNotThrow(() -> {
             var verificationMethod = VerificationMethod.ofPEM("example_kid", ecP256Pem);
             assertKid("example_kid", verificationMethod);
@@ -96,10 +97,10 @@ class VerificationMethodTest {
     @Test
     void of_ed25519PemString_returnsVerificationMethod() {
         String ed25519 = """
-          -----BEGIN PUBLIC KEY-----
-          MCowBQYDK2VwAyEA8ETLwQBKgk9fM2V0tQV5AdjrMvetLrgj5C+FOmYGTJg=
-          -----END PUBLIC KEY-----
-          """;
+                -----BEGIN PUBLIC KEY-----
+                MCowBQYDK2VwAyEA8ETLwQBKgk9fM2V0tQV5AdjrMvetLrgj5C+FOmYGTJg=
+                -----END PUBLIC KEY-----
+                """;
         assertDoesNotThrow(() -> {
             var verificationMethod = VerificationMethod.ofPEM("example_kid", ed25519);
             assertKid("example_kid", verificationMethod);
@@ -109,22 +110,22 @@ class VerificationMethodTest {
     @Test
     void of_invalidPemString_throwsError() {
         String invalidPem = """
-          Not a Pem
-          """;
+                Not a Pem
+                """;
         assertThrowsExactly(IllegalArgumentException.class, () -> VerificationMethod.ofPEM("example_kid", invalidPem));
     }
 
     @Test
     void verificationMethodOfJWK_withValidEcP256_returnVerificationMethod() throws VerificationMethodException {
         var jwk = """
-            {
-                "kty": "EC",
-                "crv": "P-256",
-                "x": "WqLccrJ0NOQwVgFLP4cHCtEfR2M_SNguTsx9US5Ui7o",
-                "y": "nhBUhaovZ6aw2tFeT25b1NFE96wYpY4z6WO5etAHfTw",
-                "kid": "assert-key-01"
-            }
-            """;
+                {
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "x": "WqLccrJ0NOQwVgFLP4cHCtEfR2M_SNguTsx9US5Ui7o",
+                    "y": "nhBUhaovZ6aw2tFeT25b1NFE96wYpY4z6WO5etAHfTw",
+                    "kid": "assert-key-01"
+                }
+                """;
         var method = VerificationMethod.ofJWK("fragment", jwk);
         assertEquals("JsonWebKey2020", method.getType());
         assertEquals("fragment", method.getIdFragment());
@@ -155,7 +156,7 @@ class VerificationMethodTest {
         var keyPairGenerator = KeyPairGenerator.getInstance("EC", BouncyCastleProviderSingleton.getInstance());
         keyPairGenerator.initialize(256);
         KeyPair keyPair = keyPairGenerator.generateKeyPair();
-        var key = (ECPublicKey)keyPair.getPublic();
+        var key = (ECPublicKey) keyPair.getPublic();
         assertDoesNotThrow(() -> VerificationMethod.ofEcPublicKey("fragment", key));
     }
 

@@ -7,9 +7,9 @@ This is the list of all third-party dependencies grouped by their license type. 
 
 ## Apache License, Version 2.0:
 
-* **Jackson-annotations** (com.fasterxml.jackson.core:jackson-annotations:2.22 - https://github.com/FasterXML/jackson)
-* **Jackson-core** (com.fasterxml.jackson.core:jackson-core:2.22.4 - https://github.com/FasterXML/jackson-core)
-* **jackson-databind** (com.fasterxml.jackson.core:jackson-databind:2.22.4 - https://github.com/FasterXML/jackson)
+* **Jackson-annotations** (com.fasterxml.jackson.core:jackson-annotations:2.23 - https://github.com/FasterXML/jackson)
+* **Jackson-core** (com.fasterxml.jackson.core:jackson-core:2.23.0 - https://github.com/FasterXML/jackson-core)
+* **jackson-databind** (com.fasterxml.jackson.core:jackson-databind:2.23.0 - https://github.com/FasterXML/jackson)
 * **FindBugs-jsr305** (com.google.code.findbugs:jsr305:3.0.2 - http://findbugs.sourceforge.net/)
 * **Gson** (com.google.code.gson:gson:2.15.0 - https://github.com/google/gson)
 * **Tink Cryptography API** (com.google.crypto.tink:tink:1.24.0 - http://github.com/tink-crypto/tink-java)
@@ -32,9 +32,9 @@ This is the list of all third-party dependencies grouped by their license type. 
 
 ## Bouncy Castle Licence:
 
-* **Bouncy Castle PKIX, CMS, EAC, TSP, PKCS, OCSP, CMP, and CRMF APIs** (org.bouncycastle:bcpkix-jdk18on:1.86 - https://www.bouncycastle.org/download/bouncy-castle-java/)
-* **Bouncy Castle Provider** (org.bouncycastle:bcprov-jdk18on:1.86 - https://www.bouncycastle.org/download/bouncy-castle-java/)
-* **Bouncy Castle ASN.1 Extension and Utility APIs** (org.bouncycastle:bcutil-jdk18on:1.86 - https://www.bouncycastle.org/download/bouncy-castle-java/)
+* **Bouncy Castle PKIX, CMS, EAC, TSP, PKCS, OCSP, CMP, and CRMF APIs** (org.bouncycastle:bcpkix-jdk18on:1.87 - https://www.bouncycastle.org/download/bouncy-castle-java/)
+* **Bouncy Castle Provider** (org.bouncycastle:bcprov-jdk18on:1.87 - https://www.bouncycastle.org/download/bouncy-castle-java/)
+* **Bouncy Castle ASN.1 Extension and Utility APIs** (org.bouncycastle:bcutil-jdk18on:1.87 - https://www.bouncycastle.org/download/bouncy-castle-java/)
 
 ## Eclipse Public License v2.0:
 

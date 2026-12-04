@@ -1,8 +1,7 @@
 package ch.admin.bj.swiyu.didtoolbox.pop;
 
-import ch.admin.bj.swiyu.didtoolbox.did.DidLogMetaPeekerException;
-import ch.admin.bj.swiyu.didtoolbox.did.tdw.TdwDidLogMetaPeeker;
-import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryDidLogMetaPeeker;
+import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistory;
+import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryException;
 import ch.admin.eid.did_sidekicks.DidDoc;
 import ch.admin.eid.did_sidekicks.DidSidekicksException;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -58,22 +57,17 @@ import java.util.Set;
  */
 public class ProofOfPossessionVerifier {
 
-    private DidDoc didDoc;
+    private final DidDoc didDoc;
 
     public ProofOfPossessionVerifier(DidDoc didDoc) {
         this.didDoc = didDoc;
     }
 
-    @SuppressWarnings("PMD.PreserveStackTrace")
     public ProofOfPossessionVerifier(String didLog) throws ProofOfPossessionVerifierException {
         try {
-            this.didDoc = WebVerifiableHistoryDidLogMetaPeeker.peek(didLog).getDidDoc(); // assume a did:webvh log
-        } catch (DidLogMetaPeekerException exc1) { // not a did:webvh log
-            try {
-                this.didDoc = TdwDidLogMetaPeeker.peek(didLog).getDidDoc(); // assume a did:tdw log
-            } catch (DidLogMetaPeekerException exc) { // not a did:tdw log
-                throw new ProofOfPossessionVerifierException(exc1);
-            }
+            this.didDoc = WebVerifiableHistory.resolveLog(didLog).getDidDoc();
+        } catch (WebVerifiableHistoryException exc) { // not a did:tdw log
+            throw new ProofOfPossessionVerifierException(exc);
         }
     }
 
@@ -103,7 +97,7 @@ public class ProofOfPossessionVerifier {
      * @throws ProofOfPossessionVerifierException is thrown in case the JWT is invalid, containing more details as to why
      * @see <a href="https://datatracker.ietf.org/doc/html/rfc7800">Proof-of-Possession Key Semantics for JSON Web Tokens (JWTs)</a>
      */
-    @SuppressWarnings("PMD.CyclomaticComplexity") // function doesn't contain complicated logic
+    @SuppressWarnings({"PMD.CognitiveComplexity", "PMD.CyclomaticComplexity"}) // function doesn't contain complicated logic
     public void verify(SignedJWT signedJWT, String nonce) throws ProofOfPossessionVerifierException {
         // Verify alg
         var algorithm = signedJWT.getHeader().getAlgorithm();
@@ -125,8 +119,8 @@ public class ProofOfPossessionVerifier {
             var objectMapper = new ObjectMapper();
             var jwkString = objectMapper.writeValueAsString(key);
             jwk = JWK.parse(jwkString);
-        } catch (DidSidekicksException ignore) {
-            throw ProofOfPossessionVerifierException.keyMismatch(kid);
+        } catch (DidSidekicksException ignore) { //NOPMD
+            throw ProofOfPossessionVerifierException.keyMismatch(kid); //NOPMD, stacktrace is not necessary
         } catch (ParseException | JsonProcessingException e) {
             throw ProofOfPossessionVerifierException.unparsable(e);
         }

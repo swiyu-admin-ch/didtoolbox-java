@@ -36,10 +36,10 @@ class CreateDidLogCommandParametersValidatorTest extends AbstractCommandParamete
         var validator = new IdentifierRegistryUrlParameterValidator();
         assertThrowsParameterException(
                 () -> validator.validate("-u", "http://example.test/aoeu")
-                ,"must be a HTTPS");
+                , "must be a HTTPS");
         assertThrowsParameterException(
                 () -> validator.validate("-u", "httpsfake://example.test/aoeu")
-                ,"must be a regular HTTPS");
+                , "must be a regular HTTPS");
         assertDoesNotThrow(() -> validator.validate("-u", "https://example.test/aoeu"));
     }
 

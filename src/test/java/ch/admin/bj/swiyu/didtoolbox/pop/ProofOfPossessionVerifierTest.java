@@ -3,7 +3,7 @@ package ch.admin.bj.swiyu.didtoolbox.pop;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.EcP256ProofOfPossessionJWSSigner;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.ProofOfPossessionJWSSigner;
 import ch.admin.bj.swiyu.didtoolbox.did.AbstractUtilTestBase;
-import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryDidLogMetaPeeker;
+import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistory;
 import ch.admin.eid.did_sidekicks.DidDoc;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -43,7 +43,7 @@ class ProofOfPossessionVerifierTest extends AbstractUtilTestBase {
 
     @BeforeEach
     void setUp() {
-        var didLogMeta = assertDoesNotThrow(() -> WebVerifiableHistoryDidLogMetaPeeker.peek(didLog));
+        var didLogMeta = assertDoesNotThrow(() -> WebVerifiableHistory.resolveLog(didLog));
         didDoc = didLogMeta.getDidDoc();
         signer = assertDoesNotThrow(() -> new EcP256ProofOfPossessionJWSSigner(Path.of("src/test/data/assert-key-01"), didLogMeta.getDidDoc().getId() + "#my-assert-key-01"));
         verifier = assertDoesNotThrow(() -> new ProofOfPossessionVerifier(didLog));
@@ -53,7 +53,7 @@ class ProofOfPossessionVerifierTest extends AbstractUtilTestBase {
     void testProofOfPossessionConstructor() {
         assertThrowsExactly(ProofOfPossessionVerifierException.class, () -> new ProofOfPossessionVerifier("invalid did log"));
         assertDoesNotThrow(() -> new ProofOfPossessionVerifier(didLog));
-        assertDoesNotThrow(() -> new ProofOfPossessionVerifier(buildInitialTdwDidLogEntry(TEST_CRYPTO_SUITE)));
+        assertDoesNotThrow(() -> new ProofOfPossessionVerifier(buildWebVhDidLog(TEST_CRYPTO_SUITE)));
     }
 
     @Test

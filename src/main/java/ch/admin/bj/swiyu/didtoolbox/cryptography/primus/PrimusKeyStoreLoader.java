@@ -43,7 +43,7 @@ public class PrimusKeyStoreLoader {
      * @throws PrimusKeyStoreInitializationException
      */
     public PrimusKeyStoreLoader() throws PrimusKeyStoreInitializationException {
-        this.keyStore = initKeyStore();
+        this.keyStore = initKeyStore(); //NOPMD
     }
 
     protected KeyStore initKeyStore() throws PrimusKeyStoreInitializationException {
@@ -92,7 +92,7 @@ public class PrimusKeyStoreLoader {
     @SuppressWarnings({"PMD.CognitiveComplexity", "PMD.CyclomaticComplexity"})
     public PrimusKeyStoreLoader(File credentials)
             throws CertificateException, IOException, NoSuchAlgorithmException, PrimusKeyStoreInitializationException {
-        this.keyStore = initKeyStore();
+        this.keyStore = initKeyStore(); //NOPMD ignore
 
         Properties props = null;
         if (credentials != null) {
@@ -119,10 +119,10 @@ public class PrimusKeyStoreLoader {
             if (portAsString != null) {
                 port = Integer.parseInt(portAsString);
             }
-            if (port > (2 << 16) -1) { // Max Unix port is max of an unsigned 16bit integer
+            if (port > (2 << 16) - 1) { // Max Unix port is max of an unsigned 16bit integer
                 throw new PrimusKeyStoreInitializationException("Securosys Primus HSM port is invalid.");
             }
-        } catch (NumberFormatException ignored) {
+        } catch (NumberFormatException ignored) { //NOPMD ignore
             throw new PrimusKeyStoreInitializationException("Securosys Primus HSM port is invalid.");
         }
         if (port < 0) {
@@ -177,7 +177,7 @@ public class PrimusKeyStoreLoader {
     public PrimusKeyStoreLoader(String host,
                                 int port,
                                 String user,
-                                char[] password)
+                                char[] password) //NOPMD ignore
             throws CertificateException, IOException, NoSuchAlgorithmException, PrimusKeyStoreInitializationException {
 
         this();
@@ -202,11 +202,10 @@ public class PrimusKeyStoreLoader {
         /**
          * Assembles a (byte) stream suitable for feeding (directly) into Primus' keystore.
          */
-        @SuppressWarnings("PMD.RelianceOnDefaultCharset")
         static byte[] build(String host,
                             int port,
                             String user,
-                            char[] password) {
+                            char[] password) { //NOPMD ignore
             // ad-hoc configuration - assemble a byte stream to feed into Primus' keystore
             final var baos = new ByteArrayOutputStream(1024);
             baos.writeBytes("com.securosys.primus.jce.credentials.host=".getBytes(StandardCharsets.UTF_8));
@@ -223,11 +222,11 @@ public class PrimusKeyStoreLoader {
             // Convert CharArray to ByteArray via CharBuffer and encode to avoid allocating a string
             var pwArray = Charset.defaultCharset().encode(CharBuffer.wrap(password)).array();
             Arrays.fill(password, ' ');
-            var pwArrayWithoutNullByte = Arrays.copyOf(pwArray, pwArray.length-1);
+            var pwArrayWithoutNullByte = Arrays.copyOf(pwArray, pwArray.length - 1);
             baos.writeBytes(pwArrayWithoutNullByte);
             // Clean arrays to purge the pw from memory.
-            Arrays.fill(pwArrayWithoutNullByte, (byte)0);
-            Arrays.fill(pwArray, (byte)0);
+            Arrays.fill(pwArrayWithoutNullByte, (byte) 0);
+            Arrays.fill(pwArray, (byte) 0);
 
             baos.writeBytes(System.lineSeparator().getBytes(StandardCharsets.UTF_8));
             var result = baos.toByteArray();
@@ -253,12 +252,12 @@ public class PrimusKeyStoreLoader {
      * @param password the password for recovering the key
      * @return the requested key, or {@code null} if the given {@code alias} does not exist or does not identify a key-related entry.
      * @throws UnrecoverableEntryException if the key cannot be recovered (e.g., the given password is wrong).
-     * @throws KeyStoreException if the keystore has not been initialized (loaded).
-     * @throws NoSuchAlgorithmException if the algorithm for recovering the key cannot be found
+     * @throws KeyStoreException           if the keystore has not been initialized (loaded).
+     * @throws NoSuchAlgorithmException    if the algorithm for recovering the key cannot be found
      * @throws KeyException
      */
     @SuppressWarnings("PMD.UnusedAssignment")
-    public KeyPair loadKeyPair(String alias, char[] password)
+    public KeyPair loadKeyPair(String alias, char[] password) //NOPMD ignore
             throws UnrecoverableEntryException, KeyStoreException, NoSuchAlgorithmException, KeyException {
 
         var keyStore = this.getKeyStore();

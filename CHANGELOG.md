@@ -7,19 +7,20 @@
 - `--verbose` CLI flag to print the full cause chain of an error `(#1034)`
 
 ### Removed
-- create command option `--method-version, -m ` removed, because TDW creation has been removed, newly created did logs use `did:webvh:1.0` `(#1194)
+- Create command option `--method-version, -m ` removed, because TDW creation has been removed, newly created did logs use `did:webvh:1.0` `(#1194)
+- Support for DID TDW has been removed along the strategy pattern used for a unified WEBVH/TDW interface `(#1032)`
 
 ### Fixed
-
 
 ### Changed
 - Generate per default Ed25519 keys instead of P-256 for authorization and assertion methods `(#1143)`
 - Improved internal handling of passwords `(#1038)`
 - Deactivating a DID Log with active key pre-rotation generates an intermediate log entry in order to deactivate key pre-rotation before deactivating the log. `(#1137`
-- iss claim no longer added or verified in Proof of Possessions according to swiss-profile-anchor 1.0 `(#1187)`
+- "iss" claim no longer added or verified in Proof of Possessions according to swiss-profile-anchor 1.0 `(#1187)`
 - Merge VerificationMaterial into VerificationMethod `(#1197)`
 - CLI returns differentiated exit codes (`2` usage, `3` I/O/environment, `4` crypto/verification/DID log, `1` unexpected) and `--verbose` also prints the stack trace `(#1031)`
 - Internal: moved command execution from `JCommanderRunner` into the CLI command classes and key-source handling (PEM / JKS / Primus) into dedicated `KeyMaterialLoader` implementations in their own package `(#1033)`
+- Complete overhaul of internal package structure and refactoring of the toolbox.
 
 ### Removed
 - Unreachable duplicate Primus parameter validation `(#1029)`

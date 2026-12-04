@@ -38,12 +38,14 @@ public interface ProofOfPossessionJWSSigner extends JWSSigner {
 
     /**
      * Returns the KID intended to be stored in the header of the signed JWT as `kid`.
+     *
      * @return
      */
     String getKid();
 
     /**
      * Returns the preferred algorithm to be used for signing.
+     *
      * @return
      */
     JWSAlgorithm getAlgorithm();
@@ -55,8 +57,8 @@ public interface ProofOfPossessionJWSSigner extends JWSSigner {
      * @param path to the PEM file containing a private key
      * @param kid  to be included in the JWT header
      * @return
-     * @throws IOException    if the file cannot be read
-     * @throws JOSEException  if the pem cannot be parsed to P-256
+     * @throws IOException                                if the file cannot be read
+     * @throws JOSEException                              if the pem cannot be parsed to P-256
      * @throws VcDataIntegrityCryptographicSuiteException if the file cannot be parsed to Ed25519
      */
     static ProofOfPossessionJWSSigner of(Path path, String kid) throws IOException, VcDataIntegrityCryptographicSuiteException, JOSEException {
@@ -65,7 +67,8 @@ public interface ProofOfPossessionJWSSigner extends JWSSigner {
             if (keyPair.getPublic() instanceof ECPublicKey) {
                 return new EcP256ProofOfPossessionJWSSigner(keyPair, kid);
             }
-        } catch (IllegalArgumentException ignore) { } // NOPMD: try EdDsa as fallback
+        } catch (IllegalArgumentException ignore) {// NOPMD: try EdDsa as fallback
+        }
 
         var signer = new EdDsaJcs2022JWSSigner(path);
         return of(signer, kid, JWSAlgorithm.EdDSA);
@@ -74,10 +77,10 @@ public interface ProofOfPossessionJWSSigner extends JWSSigner {
     /**
      * Relies on Securosys Primus HSM cluster as source for signing.
      *
-     * @param primus the HSM cluster
+     * @param primus   the HSM cluster
      * @param password to load the key
-     * @param alias of the key inside the HSM cluster
-     * @param kid of the key inside the JWT
+     * @param alias    of the key inside the HSM cluster
+     * @param kid      of the key inside the JWT
      */
     static ProofOfPossessionJWSSigner of(PrimusKeyStoreLoader primus, String alias, char[] password, String kid) throws UnrecoverableEntryException, KeyStoreException, NoSuchAlgorithmException, KeyException, JOSEException {
         var pk = (ECPrivateKey) primus.loadKeyPair(alias, password).getPrivate();
@@ -100,7 +103,7 @@ public interface ProofOfPossessionJWSSigner extends JWSSigner {
      * @return
      */
     static ProofOfPossessionJWSSigner of(JWSSigner signer, String kid, JWSAlgorithm alg) {
-        return new ProofOfPossessionJWSSigner(){
+        return new ProofOfPossessionJWSSigner() {
             @Override
             public Base64URL sign(JWSHeader header, byte[] signingInput) throws JOSEException {
                 return signer.sign(header, signingInput);

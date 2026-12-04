@@ -12,7 +12,6 @@ import java.nio.file.*;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
-import java.security.spec.InvalidKeySpecException;
 
 /**
  * The {@link JwkUtils} is a simple helper for the purpose of <a href="https://datatracker.ietf.org/doc/html/rfc7517#appendix-A.1">JWKS</a>
@@ -31,8 +30,7 @@ public final class JwkUtils {
      *                        A regular case-sensitive string featuring no URIs reserved characters is expected.
      *                        Otherwise, {@link IllegalArgumentException} is thrown
      * @return JSON object string representation of the public JWK
-     * @throws IOException             if the file couldn't be read
-     * @throws InvalidKeySpecException if the given key specification is inappropriate for the EC key factory to produce a public key
+     * @throws IOException if the file couldn't be read
      */
     public static String loadECPublicJWKasJSON(Path ecPublicPemPath, String kid) throws IOException {
         if (!Files.isReadable(ecPublicPemPath)) {
@@ -153,6 +151,7 @@ public final class JwkUtils {
     /**
      * Writes the contents of privatePem to the provided file and the contents of publicPem to the file with + '.pub'.
      * If one of the files already exists the function will return an IOException, unless forceOverwrite is true.
+     *
      * @param keyPairPemFile
      * @param publicPem
      * @param privatePem

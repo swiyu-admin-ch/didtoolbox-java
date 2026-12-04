@@ -1,7 +1,7 @@
 package ch.admin.bj.swiyu.didtoolbox.cli;
 
 import ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusKeyStoreInitializationException;
-import ch.admin.bj.swiyu.didtoolbox.did.DidLogMetaPeekerException;
+import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryException;
 import com.beust.jcommander.ParameterException;
 import org.junit.jupiter.api.Test;
 
@@ -19,7 +19,7 @@ class ExitCodeTest {
         assertEquals(ExitCode.IO_ENVIRONMENT, ExitCode.of(new ParameterException("missing", new FileNotFoundException())));
         assertEquals(ExitCode.IO_ENVIRONMENT, ExitCode.of(new ParameterException("hsm", new PrimusKeyStoreInitializationException("unreachable"))));
         assertEquals(ExitCode.CRYPTO_VERIFICATION, ExitCode.of(new ParameterException("malformed", new InvalidKeySpecException())));
-        assertEquals(ExitCode.CRYPTO_VERIFICATION, ExitCode.of(new CommandException("unsupported", new DidLogMetaPeekerException("malformed"))));
+        assertEquals(ExitCode.CRYPTO_VERIFICATION, ExitCode.of(new CommandException("unsupported", new WebVerifiableHistoryException("malformed"))));
         assertEquals(ExitCode.UNEXPECTED, ExitCode.of(new IllegalStateException()));
         assertEquals(ExitCode.UNEXPECTED, ExitCode.of(new Exception()));
         assertEquals(ExitCode.UNEXPECTED, ExitCode.of(null));

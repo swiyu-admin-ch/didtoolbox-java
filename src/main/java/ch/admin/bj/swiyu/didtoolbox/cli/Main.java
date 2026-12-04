@@ -105,7 +105,8 @@ public class Main {
         try {
             new JCommanderRunner(jc, parsedCommandName).run();
             return ExitCode.SUCCESS.code();
-        } catch (Exception e) { // NOPMD AvoidCatchingGenericException: catch generic exception to always print proper error message
+        } catch (
+                Exception e) { // NOPMD AvoidCatchingGenericException: catch generic exception to always print proper error message
             return printCommandError(jc, parsedCommandName, "Failed to run '" + parsedCommandName + "' command due to: " + e.getLocalizedMessage(), e, verbose);
         }
     }
