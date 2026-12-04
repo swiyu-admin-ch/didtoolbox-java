@@ -149,7 +149,6 @@ public class WebVerifiableHistoryUpdater {
                 }
             }
 
-
             builder.setNextKeyHashes(Optional.of(nextKeyHashes));
         } else if (isKeyPrerotationActive) {
             // Empty set to disable key pre-rotation

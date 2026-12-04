@@ -118,6 +118,8 @@ public class WebVerifiableHistoryDeactivator {
 
             didLog = createIntermediateLog(didLog, zdt);
             zdt = zdt.plusSeconds(1); //NOPMD
+            // TODO: Can be removed once EIDOMNI-1519 has been implemented and released with clock-skew tolerance.
+            // Added to prevent records with a versionTime in the future.
             Thread.sleep(Duration.ofSeconds(1));
         } else {
             if (!did.getDidMethodParameters().get("updateKeys").getStringArrayValue().contains(this.cryptographicSuite.getVerificationKeyMultibase())) {
