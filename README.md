@@ -300,8 +300,9 @@ Usage: didtoolbox [options] [command] [command options]
             On error, print the full cause chain
             Default: false
 
+            
 $ java -jar didtoolbox.jar -V
-didtoolbox 2.3.0
+didtoolbox 2.3.1
 ```
 
 ## Quickstart – Create Your First DID
