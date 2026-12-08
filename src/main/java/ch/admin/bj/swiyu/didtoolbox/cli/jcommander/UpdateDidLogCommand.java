@@ -59,6 +59,12 @@ public class UpdateDidLogCommand extends KeyMaterialDidLogCommand {
             throw new CommandException("No update will take place as no verification material is supplied whatsoever");
         }
 
+        // CAUTION The signing key MUST be loaded before any key pair is generated, as the generated key pair may be
+        //         stored in the very same file the signing key is read from (in overwrite mode)
+        var cryptoSuite = keyMaterialLoader()
+                .orElseThrow(() -> new CommandException("Incomplete source of the (signing/verifying) ed25519 keys supplied. Use one of the relevant options to supply keys"))
+                .loadCryptographicSuite();
+
         if (shouldGenerateNextVerifyingKeyPem || shouldGenerateVerifyingKeyPem) {
             if (shouldGenerateNextVerifyingKeyPem && shouldGenerateVerifyingKeyPem) {
                 throw new ParameterException("Not allowed to use the both flags ('%s', '%s' together".formatted(PARAM_NAME_LONG_GENERATE_NEW_VERIFYING_KEY, PARAM_NAME_LONG_GENERATE_NEXT_VERIFYING_KEY));
@@ -70,10 +76,6 @@ public class UpdateDidLogCommand extends KeyMaterialDidLogCommand {
                 context.keyPairStore().generateAndSaveNewKey(forceOverwrite, verifyingKeyPemFiles);
             }
         }
-
-        var cryptoSuite = keyMaterialLoader()
-                .orElseThrow(() -> new CommandException("Incomplete source of the (signing/verifying) ed25519 keys supplied. Use one of the relevant options to supply keys"))
-                .loadCryptographicSuite();
 
         var didDocumentBuilder = new DidDocumentBuilder()
                 .assertionMethods(assertionMethods)
