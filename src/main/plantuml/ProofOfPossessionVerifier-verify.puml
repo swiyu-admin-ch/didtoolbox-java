@@ -2,6 +2,7 @@
 @startuml
 
 participant ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifier
+participant ch.admin.bj.swiyu.didtoolbox.cryptography.CryptographicAlgorithm
 participant ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifierException
 participant ch.admin.eid.did_sidekicks.DidDoc
 participant com.nimbusds.jwt.SignedJWT
@@ -9,6 +10,10 @@ participant com.nimbusds.jwt.JWTClaimsSet
 participant com.nimbusds.jwt.util.DateUtils
 
 activate ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifier
+	ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifier -> ch.admin.bj.swiyu.didtoolbox.cryptography.CryptographicAlgorithm : fromJWSAlgorithm
+	activate ch.admin.bj.swiyu.didtoolbox.cryptography.CryptographicAlgorithm
+		ch.admin.bj.swiyu.didtoolbox.cryptography.CryptographicAlgorithm --> ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifier : java.util.Optional
+	deactivate ch.admin.bj.swiyu.didtoolbox.cryptography.CryptographicAlgorithm
 	ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifier -> ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifierException : unsupportedAlgorithm
 	activate ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifierException
 		ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifierException --> ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifier : ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifierException

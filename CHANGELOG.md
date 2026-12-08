@@ -11,7 +11,6 @@
 
 ### Fixed
 
-
 ### Changed
 - Generate per default Ed25519 keys instead of P-256 for authorization and assertion methods `(#1143)`
 - Improved internal handling of passwords `(#1038)`
@@ -23,6 +22,20 @@
 
 ### Removed
 - Unreachable duplicate Primus parameter validation `(#1029)`
+
+## 2.3.2 - 2026-12-08
+
+### Fixed
+- Allow creation of Ed25519 PoP through the CLI and fix its validation `(#1664)`
+
+## 2.3.1 - 2026-12-02
+
+### Changed
+- POP JWTs now set in the header "alg" to "Ed25519" instead of "EdDSA" `(#1603)`
+- Verification methods of Ed25519 keys now include `alg` attribute set to `Ed25519` `(#1603)`
+
+### Fixed
+- Individual TDW updates keys can be removed when setting new ones `(#1513)`
 
 ## 2.3.0 - 2026-07-31
 

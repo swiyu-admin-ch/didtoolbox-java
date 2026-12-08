@@ -300,8 +300,9 @@ Usage: didtoolbox [options] [command] [command options]
             On error, print the full cause chain
             Default: false
 
+            
 $ java -jar didtoolbox.jar -V
-didtoolbox 2.3.0
+didtoolbox 2.3.2
 ```
 
 ## Quickstart – Create Your First DID
@@ -313,10 +314,10 @@ The quickstart option is designed for users who want to rapidly create one or mu
 To run the DID-Toolbox using the Quickstart option, use the following command structure:
 
 ```shell
-$ java -jar didtoolbox.jar create --identifier-registry-url <identifier_registry_url>
+java -jar didtoolbox.jar create --identifier-registry-url <identifier_registry_url>
 
 # Example
-$ java -jar didtoolbox.jar create --identifier-registry-url https://identifier-reg.trust-infra.swiyu-int.admin.ch/api/v1/did/18fa7c77-9dd1-4e20-a147-fb1bec146085
+java -jar didtoolbox.jar create --identifier-registry-url https://identifier-reg.trust-infra.swiyu-int.admin.ch/api/v1/did/18fa7c77-9dd1-4e20-a147-fb1bec146085
 ```
 - **create**: Command to create a new DID (with `did:webvh:1.0` as default DID method since v1.6.0)
 - **<identifier_registry_url>**: URL where the DID is rooted (absolute URL, /did.jsonl is optional)
@@ -340,68 +341,69 @@ $ java -jar didtoolbox.jar create --identifier-registry-url https://identifier-r
 The generated DID log content should look similar as shown below. After creation, it consists of a single, albeit lengthy, line.
 
 ```json
-{"versionId":"1-QmV4wgs4k19qxv7CXm7prXdYYyQSue6RitensNfFJJjVkB","versionTime":"2026-03-18T12:49:19Z","parameters":{"method":"did:webvh:1.0","scid":"QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd","updateKeys":["z6MkqXYeVNhmShkj8L2WXjnedWXNHm9zh6TkVqKC6mE9vHFx"],"portable":false},"state":{"id":"did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","authentication":["did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"],"assertionMethod":["did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01"],"verificationMethod":[{"id":"did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01","controller":"did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","x":"RPmrY6aFqeu5MIb5IM38JXCFjP0gdyxXPlFCwmPwC4Q","y":"B62eYLdBTYV0qY0cc2mMb7Mw-vXC9-tN9_-M4nl5Rps","kid":"auth-key-01"}},{"id":"did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01","controller":"did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","x":"3reoRUcEyBzPJmBElfitp2aF5kSWiUaurgXzlHoT840","y":"P9DnQB-d_b25p1lvSJt-YjpTbfwgIPDW0DsjgbUPc9E","kid":"assert-key-01"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2026-03-18T12:49:19Z","verificationMethod":"did:key:z6MkqXYeVNhmShkj8L2WXjnedWXNHm9zh6TkVqKC6mE9vHFx#z6MkqXYeVNhmShkj8L2WXjnedWXNHm9zh6TkVqKC6mE9vHFx","proofPurpose":"assertionMethod","proofValue":"zezRbHtF2AJfyoCJAqNRL5usj9FkzwGZrzPLGhdCGe9UtoYKPvVsiQnXQmtJ6ns59LyKceSKG5z1sbNYgvRTjDsR"}]}
+{"versionId":"1-QmQUEXLApPSjpwk4Pf4V1enMvDqM2g13kM7Lg7NeenVQ3a","versionTime":"2026-12-07T09:18:09Z","parameters":{"method":"did:webvh:1.0","scid":"QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq","updateKeys":["z6MkmCYkKx72PqR5piowRr1Rgf8oho1guftEJtBkXZEdEqYK"],"portable":false},"state":{"id":"did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","profile_version":"swiss-profile-anchor:1.0.0","authentication":["did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"],"assertionMethod":["did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01"],"verificationMethod":[{"id":"did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01","controller":"did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"auth-key-01","x":"rSAQ1y_ViIek4CoVeUWHhtdOsgNFfx0Jt5HeJw7pO6M","y":"vwfEZ6LhkoYHGXHgF-w_KY-i4Y7UMv9OGDy9ykr0tM4"}},{"id":"did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01","controller":"did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"assert-key-01","x":"87MCU4JaKaEipcpyuFh7sXEjkuAf8m5cOmwH5TinXx4","y":"8inPJAAipg7LKmp-xXKNFL6tS7PhUijtSSvIUBoKWF8"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2026-12-07T09:18:09Z","verificationMethod":"did:key:z6MkmCYkKx72PqR5piowRr1Rgf8oho1guftEJtBkXZEdEqYK#z6MkmCYkKx72PqR5piowRr1Rgf8oho1guftEJtBkXZEdEqYK","proofPurpose":"assertionMethod","proofValue":"zWxdZTsgVYpem1kqXDMM8c3PJy7AMUwVBy5cUrHPeAVMj5bAUnjYjzyLST5H7YhnMGD2h2bLAiATDA5wDFgKdiWQ"}]}
 ```
 
 Prettified version of the DID log content above.
 
 ```json
 {
-  "versionId": "1-QmV4wgs4k19qxv7CXm7prXdYYyQSue6RitensNfFJJjVkB",
-  "versionTime": "2026-03-18T12:49:19Z",
-  "parameters": {
-    "method": "did:webvh:1.0",
-    "scid": "QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd",
-    "updateKeys": [
-      "z6MkqXYeVNhmShkj8L2WXjnedWXNHm9zh6TkVqKC6mE9vHFx"
-    ],
-    "portable": false
-  },
-  "state": {
-    "id": "did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
-    "authentication": [
-      "did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"
-    ],
-    "assertionMethod": [
-      "did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01"
-    ],
-    "verificationMethod": [
-      {
-        "id": "did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01",
-        "controller": "did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
-        "type": "JsonWebKey2020",
-        "publicKeyJwk": {
-          "kty": "EC",
-          "crv": "P-256",
-          "x": "RPmrY6aFqeu5MIb5IM38JXCFjP0gdyxXPlFCwmPwC4Q",
-          "y": "B62eYLdBTYV0qY0cc2mMb7Mw-vXC9-tN9_-M4nl5Rps",
-          "kid": "auth-key-01"
+    "versionId": "1-QmQUEXLApPSjpwk4Pf4V1enMvDqM2g13kM7Lg7NeenVQ3a",
+    "versionTime": "2026-12-07T09:18:09Z",
+    "parameters": {
+        "method": "did:webvh:1.0",
+        "scid": "QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq",
+        "updateKeys": [
+            "z6MkmCYkKx72PqR5piowRr1Rgf8oho1guftEJtBkXZEdEqYK"
+        ],
+        "portable": false
+    },
+    "state": {
+        "id": "did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+        "profile_version": "swiss-profile-anchor:1.0.0",
+        "authentication": [
+            "did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"
+        ],
+        "assertionMethod": [
+            "did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01"
+        ],
+        "verificationMethod": [
+            {
+                "id": "did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01",
+                "controller": "did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+                "type": "JsonWebKey2020",
+                "publicKeyJwk": {
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "kid": "auth-key-01",
+                    "x": "rSAQ1y_ViIek4CoVeUWHhtdOsgNFfx0Jt5HeJw7pO6M",
+                    "y": "vwfEZ6LhkoYHGXHgF-w_KY-i4Y7UMv9OGDy9ykr0tM4"
+                }
+            },
+            {
+                "id": "did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01",
+                "controller": "did:webvh:QmQAmwrdBqkop5RKSnitugxoa7DwQbsFb9ybiVoJFnBYZq:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+                "type": "JsonWebKey2020",
+                "publicKeyJwk": {
+                    "kty": "EC",
+                    "crv": "P-256",
+                    "kid": "assert-key-01",
+                    "x": "87MCU4JaKaEipcpyuFh7sXEjkuAf8m5cOmwH5TinXx4",
+                    "y": "8inPJAAipg7LKmp-xXKNFL6tS7PhUijtSSvIUBoKWF8"
+                }
+            }
+        ]
+    },
+    "proof": [
+        {
+            "type": "DataIntegrityProof",
+            "cryptosuite": "eddsa-jcs-2022",
+            "created": "2026-12-07T09:18:09Z",
+            "verificationMethod": "did:key:z6MkmCYkKx72PqR5piowRr1Rgf8oho1guftEJtBkXZEdEqYK#z6MkmCYkKx72PqR5piowRr1Rgf8oho1guftEJtBkXZEdEqYK",
+            "proofPurpose": "assertionMethod",
+            "proofValue": "zWxdZTsgVYpem1kqXDMM8c3PJy7AMUwVBy5cUrHPeAVMj5bAUnjYjzyLST5H7YhnMGD2h2bLAiATDA5wDFgKdiWQ"
         }
-      },
-      {
-        "id": "did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01",
-        "controller": "did:webvh:QmdUXAfVwnV53Z5fVKNBBNNvBDn9Ec6nxbGrvGfsHLVJMd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
-        "type": "JsonWebKey2020",
-        "publicKeyJwk": {
-          "kty": "EC",
-          "crv": "P-256",
-          "x": "3reoRUcEyBzPJmBElfitp2aF5kSWiUaurgXzlHoT840",
-          "y": "P9DnQB-d_b25p1lvSJt-YjpTbfwgIPDW0DsjgbUPc9E",
-          "kid": "assert-key-01"
-        }
-      }
     ]
-  },
-  "proof": [
-    {
-      "type": "DataIntegrityProof",
-      "cryptosuite": "eddsa-jcs-2022",
-      "created": "2026-03-18T12:49:19Z",
-      "verificationMethod": "did:key:z6MkqXYeVNhmShkj8L2WXjnedWXNHm9zh6TkVqKC6mE9vHFx#z6MkqXYeVNhmShkj8L2WXjnedWXNHm9zh6TkVqKC6mE9vHFx",
-      "proofPurpose": "assertionMethod",
-      "proofValue": "zezRbHtF2AJfyoCJAqNRL5usj9FkzwGZrzPLGhdCGe9UtoYKPvVsiQnXQmtJ6ns59LyKceSKG5z1sbNYgvRTjDsR"
-    }
-  ]
 }
 ```
 
@@ -411,16 +413,16 @@ For illustration purposes, we will generate a new DID and perform an assert key 
 
 ```shell
 # Step 1 - Generate new DID and redirect stdout to v01_did.jsonl file (contains the created DID log)
-$ java -jar didtoolbox.jar create -u https://identifier-reg.trust-infra.swiyu-int.admin.ch/api/v1/did/18fa7c77-9dd1-4e20-a147-fb1bec146085 > v01_did.jsonl
+java -jar didtoolbox.jar create -u https://identifier-reg.trust-infra.swiyu-int.admin.ch/api/v1/did/18fa7c77-9dd1-4e20-a147-fb1bec146085 > v01_did.jsonl
 
 # Step 2 - Rename the generated .didtoobox folder to make sure the initially generated key material remains accessible
-$ mv .didtoolbox .didtoolbox_keys_v01
+mv .didtoolbox .didtoolbox_keys_v01
 
 # Step 3 - To keep it simple, create a new dummy DID so that we get a new set of key material (we're interested in the assertion key for the sake of this example). No stdout redirect required, since we're only aiming for the key material that will be generated in the .didtoolbox directory.
-$ java -jar didtoolbox.jar create -u https://example.com
+java -jar didtoolbox.jar create -u https://example.com
 
 # Step 4 - Update the DID from step 1, so that the assert key is rotated to a new one while the previous one is removed. We'll keep the authentication key. Redirect stdout to v02_did.jsonl file (contains the updated DID log, now with two versions)
-$ java -jar didtoolbox.jar update -d v01_did.jsonl -s .didtoolbox_keys_v01/id_ed25519 -v .didtoolbox_keys_v01/id_ed25519.pub -a assert-key-02,.didtoolbox/assert-key-01.pub -t auth-key-01,.didtoolbox_keys_v01/assert-key-01.pub > v02_did.jsonl
+java -jar didtoolbox.jar update -d v01_did.jsonl -s .didtoolbox_keys_v01/id_ed25519 -v .didtoolbox_keys_v01/id_ed25519.pub -a assert-key-02,.didtoolbox/assert-key-01.pub -t auth-key-01,.didtoolbox_keys_v01/assert-key-01.pub > v02_did.jsonl
 # -d to supply the initial DID log file of the DID to be updated (v01_did.jsonl)
 # -s to supply a valid updateKey private keyfile (PEM) required to generate the proof of the new DID log line (.didtoolbox_keys_v01/id_ed25519)
 # -v to supply a the matching updateKey public keyfile (PEM) (.didtoolbox_keys_v01/id_ed25519.pub)
@@ -432,69 +434,70 @@ $ java -jar didtoolbox.jar update -d v01_did.jsonl -s .didtoolbox_keys_v01/id_ed
 The updated DID log file (v02_did.jsonl) should contain two lines, each containing one DID version
 
 ```
-{"versionId":"1-QmXrB95kiZYW7oMDzntg9zssGvixsYozxQwTjn4vDe3EKF","versionTime":"2026-03-18T12:51:02Z","parameters":{"method":"did:webvh:1.0","scid":"QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya","updateKeys":["z6MkpHMfii9h94VLNB3Wh7BVrxor6S8dN4y1ozb364og9K2o"],"portable":false},"state":{"id":"did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","authentication":["did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"],"assertionMethod":["did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01"],"verificationMethod":[{"id":"did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01","controller":"did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","x":"SEBkbImmM-TedXerRD2xv-DRhXQzN_So4WeKVyKMf4E","y":"PzL29GAXMKXijIwjY520_ObS7VcOLl-cZK7iJNviWkU","kid":"auth-key-01"}},{"id":"did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01","controller":"did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","x":"FE9c2QdypKa8vMxp3Gfom0uOUnBbDyk7y4jrjBoAgBI","y":"t7jDanUSNaFrgCgADlvbjJ2WuxTJ_Tlvwg38EyUnOB8","kid":"assert-key-01"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2026-03-18T12:51:02Z","verificationMethod":"did:key:z6MkpHMfii9h94VLNB3Wh7BVrxor6S8dN4y1ozb364og9K2o#z6MkpHMfii9h94VLNB3Wh7BVrxor6S8dN4y1ozb364og9K2o","proofPurpose":"assertionMethod","proofValue":"z4NLUcE3utBaNLzLdvevKvAsqGFVMGyChDpcZr15cgNQDYAkDZm3DQNJf1XLNTZ3DEaCZiXGSb2kS3E6k8rucPEFf"}]}
-{"versionId":"2-QmTFMxAcPrKmDeKgUo5QGqauABDwb17TMjdvxoU9rWzqts","versionTime":"2026-03-18T12:51:25Z","parameters":{},"state":{"@context":[],"id":"did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","authentication":["did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"],"assertionMethod":["did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-02"],"verificationMethod":[{"id":"did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01","controller":"did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"auth-key-01","x":"FE9c2QdypKa8vMxp3Gfom0uOUnBbDyk7y4jrjBoAgBI","y":"t7jDanUSNaFrgCgADlvbjJ2WuxTJ_Tlvwg38EyUnOB8"}},{"id":"did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-02","controller":"did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"assert-key-02","x":"v5tHyn2GzvhMmm8DK_1mMmau8fQonN7wUidDoQ4ccBU","y":"Vk4T7XZ0rk3_C9EMsi4dSkVzmbJl4-dtChfDf3GA1RQ"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2026-03-18T12:51:25Z","verificationMethod":"did:key:z6MkpHMfii9h94VLNB3Wh7BVrxor6S8dN4y1ozb364og9K2o#z6MkpHMfii9h94VLNB3Wh7BVrxor6S8dN4y1ozb364og9K2o","proofPurpose":"assertionMethod","proofValue":"z49WziMLAHLZg76dDaXwSXW6rHkaZpzosdga31a2UKP4nVUkpPPCxsQoWZjWe952zyHLTDEojoF8K9t7p1MU1JKc4"}]}
+{"versionId":"1-QmWxtZNpqMyPoTTv1mN7GPcpEkEsj5TET9qHaftXEHebPB","versionTime":"2026-12-07T09:19:50Z","parameters":{"method":"did:webvh:1.0","scid":"QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB","updateKeys":["z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U"],"portable":false},"state":{"id":"did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","profile_version":"swiss-profile-anchor:1.0.0","authentication":["did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"],"assertionMethod":["did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01"],"verificationMethod":[{"id":"did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01","controller":"did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"auth-key-01","x":"HvY192VGdnS00-JSO3l1LUVF7BLppKBj1l6XJ4flYTQ","y":"bOkTslA0_4UNE0-9iPbGgOahBOkEMWHex3xK-8n_zxc"}},{"id":"did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01","controller":"did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"assert-key-01","x":"WdLCu4lzKzhGpvRJlgjHUOGh6NQ6gsFa_fWUAImNRJg","y":"r_vnrq2ttMFKOSiYqYrIlEAJ9v7lZgO3noX371NHsuA"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2026-12-07T09:19:50Z","verificationMethod":"did:key:z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U#z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U","proofPurpose":"assertionMethod","proofValue":"z2z9J5eXiC5KhuVjLfgAQM659bLeyC6ZcNjASqohx6wSmymqDG4coakvoZyNAV2U36QAcAvrFQqYiVR5S4Cfo1kmi"}]}
+{"versionId":"2-QmeN6HrFJvYYLNLVYok93FJmahJ9otcbqM83YaRxsCr7pA","versionTime":"2026-12-07T09:20:10Z","parameters":{"updateKeys":["z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U"]},"state":{"id":"did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","profile_version":"swiss-profile-anchor:1.0.0","authentication":["did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"],"assertionMethod":["did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-02"],"verificationMethod":[{"id":"did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01","controller":"did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"auth-key-01","x":"WdLCu4lzKzhGpvRJlgjHUOGh6NQ6gsFa_fWUAImNRJg","y":"r_vnrq2ttMFKOSiYqYrIlEAJ9v7lZgO3noX371NHsuA"}},{"id":"did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-02","controller":"did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"assert-key-02","x":"0biddXJ4NhC4zj4-AxoxVrhS2ajkJmNFnyopt8aBXb0","y":"argfct2HZdDkMkw6jux5u55kpzgtyo_f4J_HCrlHbUQ"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2026-12-07T09:20:10Z","verificationMethod":"did:key:z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U#z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U","proofPurpose":"assertionMethod","proofValue":"z4qEEvG3CDFverLhtgNUuVVgsae53cwy35MJbXEKUBFMQBJuFrfisfjhHv722T2z49AuTynXJHwarrBsEykPm6JRp"}]}
 ```
 
 Prettified initial version (version 1) of the created DID (line #1 of v02_did.jsonl)
 
 ```json
 {
-    "versionId": "1-QmXrB95kiZYW7oMDzntg9zssGvixsYozxQwTjn4vDe3EKF",
-    "versionTime": "2026-03-18T12:51:02Z",
-    "parameters": {
-        "method": "did:webvh:1.0",
-        "scid": "QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya",
-        "updateKeys": [
-            "z6MkpHMfii9h94VLNB3Wh7BVrxor6S8dN4y1ozb364og9K2o"
-        ],
-        "portable": false
-    },
-    "state": {
-        "id": "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
-        "authentication": [
-            "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"
-        ],
-        "assertionMethod": [
-            "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01"
-        ],
-        "verificationMethod": [
-            {
-                "id": "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01",
-                "controller": "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
-                "type": "JsonWebKey2020",
-                "publicKeyJwk": {
-                    "kty": "EC",
-                    "crv": "P-256",
-                    "x": "SEBkbImmM-TedXerRD2xv-DRhXQzN_So4WeKVyKMf4E",
-                    "y": "PzL29GAXMKXijIwjY520_ObS7VcOLl-cZK7iJNviWkU",
-                    "kid": "auth-key-01"
-                }
-            },
-            {
-                "id": "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01",
-                "controller": "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
-                "type": "JsonWebKey2020",
-                "publicKeyJwk": {
-                    "kty": "EC",
-                    "crv": "P-256",
-                    "x": "FE9c2QdypKa8vMxp3Gfom0uOUnBbDyk7y4jrjBoAgBI",
-                    "y": "t7jDanUSNaFrgCgADlvbjJ2WuxTJ_Tlvwg38EyUnOB8",
-                    "kid": "assert-key-01"
-                }
-            }
-        ]
-    },
-    "proof": [
-        {
-            "type": "DataIntegrityProof",
-            "cryptosuite": "eddsa-jcs-2022",
-            "created": "2026-03-18T12:51:02Z",
-            "verificationMethod": "did:key:z6MkpHMfii9h94VLNB3Wh7BVrxor6S8dN4y1ozb364og9K2o#z6MkpHMfii9h94VLNB3Wh7BVrxor6S8dN4y1ozb364og9K2o",
-            "proofPurpose": "assertionMethod",
-            "proofValue": "z4NLUcE3utBaNLzLdvevKvAsqGFVMGyChDpcZr15cgNQDYAkDZm3DQNJf1XLNTZ3DEaCZiXGSb2kS3E6k8rucPEFf"
+  "versionId": "1-QmWxtZNpqMyPoTTv1mN7GPcpEkEsj5TET9qHaftXEHebPB",
+  "versionTime": "2026-12-07T09:19:50Z",
+  "parameters": {
+    "method": "did:webvh:1.0",
+    "scid": "QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB",
+    "updateKeys": [
+      "z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U"
+    ],
+    "portable": false
+  },
+  "state": {
+    "id": "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+    "profile_version": "swiss-profile-anchor:1.0.0",
+    "authentication": [
+      "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"
+    ],
+    "assertionMethod": [
+      "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01"
+    ],
+    "verificationMethod": [
+      {
+        "id": "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01",
+        "controller": "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+        "type": "JsonWebKey2020",
+        "publicKeyJwk": {
+          "kty": "EC",
+          "crv": "P-256",
+          "kid": "auth-key-01",
+          "x": "HvY192VGdnS00-JSO3l1LUVF7BLppKBj1l6XJ4flYTQ",
+          "y": "bOkTslA0_4UNE0-9iPbGgOahBOkEMWHex3xK-8n_zxc"
         }
+      },
+      {
+        "id": "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-01",
+        "controller": "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+        "type": "JsonWebKey2020",
+        "publicKeyJwk": {
+          "kty": "EC",
+          "crv": "P-256",
+          "kid": "assert-key-01",
+          "x": "WdLCu4lzKzhGpvRJlgjHUOGh6NQ6gsFa_fWUAImNRJg",
+          "y": "r_vnrq2ttMFKOSiYqYrIlEAJ9v7lZgO3noX371NHsuA"
+        }
+      }
     ]
+  },
+  "proof": [
+    {
+      "type": "DataIntegrityProof",
+      "cryptosuite": "eddsa-jcs-2022",
+      "created": "2026-12-07T09:19:50Z",
+      "verificationMethod": "did:key:z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U#z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U",
+      "proofPurpose": "assertionMethod",
+      "proofValue": "z2z9J5eXiC5KhuVjLfgAQM659bLeyC6ZcNjASqohx6wSmymqDG4coakvoZyNAV2U36QAcAvrFQqYiVR5S4Cfo1kmi"
+    }
+  ]
 }
 ```
 
@@ -502,41 +505,45 @@ Prettified version 2 of the DID (line #2 of v02_did.jsonl)
 
 ```json
 {
-    "versionId": "2-QmTFMxAcPrKmDeKgUo5QGqauABDwb17TMjdvxoU9rWzqts",
-    "versionTime": "2026-03-18T12:51:25Z",
-    "parameters": {},
+    "versionId": "2-QmeN6HrFJvYYLNLVYok93FJmahJ9otcbqM83YaRxsCr7pA",
+    "versionTime": "2026-12-07T09:20:10Z",
+    "parameters": {
+        "updateKeys": [
+            "z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U"
+        ]
+    },
     "state": {
-        "@context": [],
-        "id": "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+        "id": "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+        "profile_version": "swiss-profile-anchor:1.0.0",
         "authentication": [
-            "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"
+            "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01"
         ],
         "assertionMethod": [
-            "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-02"
+            "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-02"
         ],
         "verificationMethod": [
             {
-                "id": "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01",
-                "controller": "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+                "id": "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#auth-key-01",
+                "controller": "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
                 "type": "JsonWebKey2020",
                 "publicKeyJwk": {
                     "kty": "EC",
                     "crv": "P-256",
                     "kid": "auth-key-01",
-                    "x": "FE9c2QdypKa8vMxp3Gfom0uOUnBbDyk7y4jrjBoAgBI",
-                    "y": "t7jDanUSNaFrgCgADlvbjJ2WuxTJ_Tlvwg38EyUnOB8"
+                    "x": "WdLCu4lzKzhGpvRJlgjHUOGh6NQ6gsFa_fWUAImNRJg",
+                    "y": "r_vnrq2ttMFKOSiYqYrIlEAJ9v7lZgO3noX371NHsuA"
                 }
             },
             {
-                "id": "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-02",
-                "controller": "did:webvh:QmbM1gmTM3aSUw1F2LMSKvrQRx7uX2gwL738AHoK79E8ya:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
+                "id": "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085#assert-key-02",
+                "controller": "did:webvh:QmUCdowzj2jVaLoQDsPUb2ab6uDgMx6UQfFzHeQVgKRenB:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did:18fa7c77-9dd1-4e20-a147-fb1bec146085",
                 "type": "JsonWebKey2020",
                 "publicKeyJwk": {
                     "kty": "EC",
                     "crv": "P-256",
                     "kid": "assert-key-02",
-                    "x": "v5tHyn2GzvhMmm8DK_1mMmau8fQonN7wUidDoQ4ccBU",
-                    "y": "Vk4T7XZ0rk3_C9EMsi4dSkVzmbJl4-dtChfDf3GA1RQ"
+                    "x": "0biddXJ4NhC4zj4-AxoxVrhS2ajkJmNFnyopt8aBXb0",
+                    "y": "argfct2HZdDkMkw6jux5u55kpzgtyo_f4J_HCrlHbUQ"
                 }
             }
         ]
@@ -545,10 +552,10 @@ Prettified version 2 of the DID (line #2 of v02_did.jsonl)
         {
             "type": "DataIntegrityProof",
             "cryptosuite": "eddsa-jcs-2022",
-            "created": "2026-03-18T12:51:25Z",
-            "verificationMethod": "did:key:z6MkpHMfii9h94VLNB3Wh7BVrxor6S8dN4y1ozb364og9K2o#z6MkpHMfii9h94VLNB3Wh7BVrxor6S8dN4y1ozb364og9K2o",
+            "created": "2026-12-07T09:20:10Z",
+            "verificationMethod": "did:key:z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U#z6MkgbFTkpGLPt2xDYqrzPpBwghLssDF3uFwe7mdGayJAL8U",
             "proofPurpose": "assertionMethod",
-            "proofValue": "z49WziMLAHLZg76dDaXwSXW6rHkaZpzosdga31a2UKP4nVUkpPPCxsQoWZjWe952zyHLTDEojoF8K9t7p1MU1JKc4"
+            "proofValue": "z4qEEvG3CDFverLhtgNUuVVgsae53cwy35MJbXEKUBFMQBJuFrfisfjhHv722T2z49AuTynXJHwarrBsEykPm6JRp"
         }
     ]
 }
@@ -590,14 +597,14 @@ To decode the information contained within such JWT, the [JWT.io](https://www.jw
 
 ```json lines
 {
-  "kid": "did:webvh:QmfNchmAvY4EJ7WrxaiWRyrspV9B8dSRzUgcs4CWUggiBD:example.com#assert-key-01",
+  "kid": "did:webvh:QmfJxQh7KLxaQQUd5BXoV79dVcidzDmdqNr4KCY8VwFrXj:example.com#assert-key-01",
   "alg": "ES256"
 }
 {
-  "iss": "did:webvh:QmfNchmAvY4EJ7WrxaiWRyrspV9B8dSRzUgcs4CWUggiBD:example.com",
-  "exp": 1772109310,
+  "iss": "did:webvh:QmfJxQh7KLxaQQUd5BXoV79dVcidzDmdqNr4KCY8VwFrXj:example.com",
+  "exp": 1796721737,
   "nonce": "Your Nonce",
-  "iat": 1772022910
+  "iat": 1796635337
 }
 ```
 
@@ -684,7 +691,7 @@ java -jar didtoolbox.jar deactivate \
 The _deactivated_ DID log file should now contain another DID log entry denoting deactivation (via DID parameter `{"deactivated":true}`) and featuring no key material whatsoever: 
 
 ```json
-{"versionId":"2-QmQ789n4M1GJNmqJrZc5mh31A6qTWQhGvXBswThav1cEoS","versionTime":"2025-09-16T08:38:57Z","parameters":{"deactivated":true,"updateKeys":[]},"state":{"@context":["https://www.w3.org/ns/did/v1","https://w3id.org/security/jwk/v1"],"id":"did:webvh:QmawSKWDN3LNMMokezM1jwGFeZzroSnuayx4mGmS7WTtiP:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did18fa7c77-9dd1-4e20-a147-fb1bec146085"},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2025-09-16T08:38:57Z","verificationMethod":"did:key:z6Mkr4vcVTZGzinKrfRQisUAa79rCSFrBG5qzf2QatPaZ9Ag#z6Mkr4vcVTZGzinKrfRQisUAa79rCSFrBG5qzf2QatPaZ9Ag","proofPurpose":"assertionMethod","proofValue":"z67KCC9BQzLebaJYQZgNbyKLrGZf7Hpt1Th8pXUTbaFRiJj2nBFwNEqiUadXxpAVw2My9GZp2EhDhKH67PHgHaA6Y"}]}
+{"versionId":"2-QmPCh4AL8vSPY2M57LNqmM4YEwdA8j8un3Q3AaUQjYTUpS","versionTime":"2026-12-07T09:24:59Z","parameters":{"deactivated":true,"updateKeys":[]},"state":{"id":"did:webvh:QmPxZG36no448E8TQJDBPgX87QUHmz66B1vdU9ksxX5Yvd:identifier-reg.trust-infra.swiyu-int.admin.ch:api:v1:did18fa7c77-9dd1-4e20-a147-fb1bec146085","profile_version":"swiss-profile-anchor:1.0.0"},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2026-12-07T09:24:59Z","verificationMethod":"did:key:z6MkryX7inA2f4kJUARyTti5mFNijhAfbRvWk8otGqBGQDhD#z6MkryX7inA2f4kJUARyTti5mFNijhAfbRvWk8otGqBGQDhD","proofPurpose":"assertionMethod","proofValue":"z3Ep3LM7z6dU3e42Y8YqQbjmHocjbgd4FAdhaG52qZ46c7k9eRmEvdDoyqPqCD3X5bfcrFJnkw8MA7iEHdvZRRES9"}]}
 ```
 
 ### Key Rotation with Pre-Rotation

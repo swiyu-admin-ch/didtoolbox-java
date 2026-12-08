@@ -174,14 +174,6 @@ class ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameterExcepti
 }
 
 
-interface ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMaterial {
-	{method}  {abstract} +getPublicKeyJwk () : String
-	{method}  {static} +of ( paramString1 : String , paramString2 : String ) : ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMaterial
-	{method}  {static} +of ( paramString1 : String , paramPath2 : java.nio.file.Path ) : ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMaterial
-	{method}  {static} +of ( paramString1 : String , paramECPublicKey2 : java.security.interfaces.ECPublicKey ) : ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMaterial
-}
-
-
 interface ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod {
 	{method} +defaultEquals ( paramObject1 : Object ) : boolean
 	{method}  {abstract} +getIdFragment () : String

@@ -164,6 +164,7 @@ public interface VerificationMethod {
         try (var dsaPublicKey = Ed25519VerifyingKey.Companion.fromPublicKeyPem(pem)) {
             var jwk = JsonParser.parseString(dsaPublicKey.toJwk());
             jwk.getAsJsonObject().addProperty("kid", kid);
+            jwk.getAsJsonObject().addProperty("alg", CryptographicAlgorithm.ED25519.toString());
             return jwk.toString();
         } catch (DidSidekicksException e) {
             throw new VerificationMethodException(e);
