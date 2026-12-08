@@ -1,11 +1,11 @@
 # DID Toolbox changelog
 
-## 2.3.2 -  8.12.2026
+## 2.3.2 - 2026-12-08
 
 ### Fixed
 - Allow creation of Ed25519 PoP through the CLI and fix its validation `(#1664)`
 
-## 2.3.1 -  2.12.2026
+## 2.3.1 - 2026-12-02
 
 ### Changed
 - POP JWTs now set in the header "alg" to "Ed25519" instead of "EdDSA" `(#1603)`
