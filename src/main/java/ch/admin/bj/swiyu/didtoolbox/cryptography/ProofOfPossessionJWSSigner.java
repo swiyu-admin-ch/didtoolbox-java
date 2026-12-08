@@ -71,7 +71,7 @@ public interface ProofOfPossessionJWSSigner extends JWSSigner {
         }
 
         var signer = new EdDsaJcs2022JWSSigner(path);
-        return of(signer, kid, JWSAlgorithm.EdDSA);
+        return of(signer, kid, JWSAlgorithm.Ed25519);
     }
 
     /**
@@ -90,7 +90,7 @@ public interface ProofOfPossessionJWSSigner extends JWSSigner {
             return of(signer, kid, JWSAlgorithm.ES256);
         } else {
             var signer = new PrimusEd25519ProofOfPossessionJWSSignerImpl(primus, alias, password, kid);
-            return of(signer, kid, JWSAlgorithm.EdDSA);
+            return of(signer, kid, JWSAlgorithm.Ed25519);
         }
     }
 

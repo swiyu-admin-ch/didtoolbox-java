@@ -1,5 +1,6 @@
 package ch.admin.bj.swiyu.didtoolbox.pop;
 
+import ch.admin.bj.swiyu.didtoolbox.cryptography.CryptographicAlgorithm;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistory;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryException;
 import ch.admin.eid.did_sidekicks.DidDoc;
@@ -7,7 +8,6 @@ import ch.admin.eid.did_sidekicks.DidSidekicksException;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.JOSEException;
-import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSVerifier;
 import com.nimbusds.jose.crypto.ECDSAVerifier;
 import com.nimbusds.jose.crypto.Ed25519Verifier;
@@ -19,7 +19,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.text.ParseException;
 import java.time.Instant;
-import java.util.Set;
 
 /**
  * {@link ProofOfPossessionVerifier} is the class in charge of verifying JSON Web Tokens (JWT).
@@ -100,8 +99,8 @@ public class ProofOfPossessionVerifier {
     @SuppressWarnings({"PMD.CognitiveComplexity", "PMD.CyclomaticComplexity"}) // function doesn't contain complicated logic
     public void verify(SignedJWT signedJWT, String nonce) throws ProofOfPossessionVerifierException {
         // Verify alg
-        var algorithm = signedJWT.getHeader().getAlgorithm();
-        if (!Set.of(JWSAlgorithm.ES256, JWSAlgorithm.EdDSA).contains(algorithm)) {
+        var algorithm = CryptographicAlgorithm.fromJWSAlgorithm(signedJWT.getHeader().getAlgorithm());
+        if (algorithm.isEmpty()) {
             throw ProofOfPossessionVerifierException.unsupportedAlgorithm(algorithm.toString());
         }
 
@@ -127,15 +126,11 @@ public class ProofOfPossessionVerifier {
 
         // Verify signature
         try {
-            JWSVerifier jwsVerifier;
             // if else pattern because final class instances cannot be used as cases for a switch statement
-            if (JWSAlgorithm.EdDSA.equals(algorithm)) {
-                jwsVerifier = new Ed25519Verifier(jwk.toOctetKeyPair());
-            } else if (JWSAlgorithm.ES256.equals(algorithm)) {
-                jwsVerifier = new ECDSAVerifier(jwk.toECKey());
-            } else {
-                throw new RuntimeException("Tried to construct a JWS verifier of an algorithm that's not supported and should have been caught earlier."); // NOPMD: code is unreachable
-            }
+            JWSVerifier jwsVerifier = switch (algorithm.get()) {
+                case CryptographicAlgorithm.ED25519 -> new Ed25519Verifier(jwk.toOctetKeyPair());
+                case CryptographicAlgorithm.P256 -> new ECDSAVerifier(jwk.toECKey());
+            };
 
             if (!signedJWT.verify(jwsVerifier)) {
                 throw ProofOfPossessionVerifierException.invalidSignature();

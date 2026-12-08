@@ -38,7 +38,7 @@ class BlackboxIT {
         var main = new Main(new DefaultConsole(new PrintStream(cliOutput)));
 
         // create did
-        var argsCreateDidLog = new String[]{"create", "-u", "https://example.com", "-s", "./src/test/data/private.pem", "-v", "./src/test/data/public.pem", "-a", "assert-key-01,./src/test/data/assert-key-01.pub", "-t", "auth-key-01,./src/test/data/auth-key-01.pub"};
+        var argsCreateDidLog = new String[]{"create", "-u", "https://example.com", "-s", "./src/test/data/private.pem", "-v", "./src/test/data/public.pem", "-a", "assert-key-01,./src/test/data/assert-key-01.pub", "-t", "auth-key-01,./src/test/data/public.pem"};
         assertEquals(0, main.run(argsCreateDidLog));
         var didLog = cliOutput.toString();
         cliOutput.reset();
@@ -49,19 +49,30 @@ class BlackboxIT {
             writer.write(didLog);
         }
 
-        // create proof of possession
+        // Create and verify PoP with P-256 key
         var didDoc = WebVerifiableHistory.resolveLog(didLog).getDidDoc();
-        didDoc.getId();
         var argsCreatePoP = new String[]{"create-pop", "-d", didLogFilePath, "-k", didDoc.getId() + "#assert-key-01", "-s", "./src/test/data/assert-key-01", "-n", nonce};
         assertEquals(0, main.run(argsCreatePoP));
         var jwt = cliOutput.toString();
         cliOutput.reset();
-
         // verify proof of possession
         var argsVerifyPoP = new String[]{"verify-pop", "-d", didLogFilePath, "-n", nonce, "-j", jwt};
         assertEquals(0, main.run(argsVerifyPoP));
         var out = cliOutput.toString();
         assertTrue(out.contains("JWT is valid"));
+        cliOutput.reset();
+
+        // Create and verify PoP with Ed25519 key
+        var argsCreatePoPEdKey = new String[]{"create-pop", "-d", didLogFilePath, "-k", didDoc.getId() + "#auth-key-01", "-s", "./src/test/data/private.pem", "-n", nonce};
+        assertEquals(0, main.run(argsCreatePoPEdKey));
+        jwt = cliOutput.toString();
+        cliOutput.reset();
+        // verify proof of possession
+        argsVerifyPoP = new String[]{"verify-pop", "-d", didLogFilePath, "-n", nonce, "-j", jwt};
+        assertEquals(0, main.run(argsVerifyPoP));
+        out = cliOutput.toString();
+        assertTrue(out.contains("JWT is valid"));
+        cliOutput.reset();
     }
 
     /**

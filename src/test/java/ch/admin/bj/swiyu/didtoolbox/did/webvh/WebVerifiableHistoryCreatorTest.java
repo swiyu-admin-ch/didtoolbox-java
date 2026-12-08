@@ -98,6 +98,22 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
         assertDidLogEntry(didLogEntry);
     }
 
+    @DisplayName("Building did:webvh log entry for various identifierRegistryUrl variants with an Ed25519 assertion key")
+    @ParameterizedTest(name = "For identifierRegistryUrl: {0}")
+    @MethodSource("identifierRegistryUrl")
+    void testCreateDidLog_withEd25519Assertion_Success(URL identifierRegistryUrl) {
+        // Note that all keys will be generated here as well, as the default Ed25519SignerVerifier constructor is used implicitly
+        var didLogEntry = assertDoesNotThrow(() ->
+            WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+                            .authentications(TEST_AUTHENTICATIONS)
+                            .assertionMethods(Set.of(VerificationMethod.ofPEMPath("assert01", Path.of("src/test/data/public.pem")))),
+                        new EdDsaJcs2022VcDataIntegrityCryptographicSuite())
+                    .build()
+                    .createDidLog(identifierRegistryUrl));
+
+        assertDidLogEntry(didLogEntry);
+    }
+
     @DisplayName("Building did:webvh log entry for various identifierRegistryUrl variants (multiple updateKeys)")
     @ParameterizedTest(name = "For identifierRegistryUrl: {0}")
     @MethodSource("identifierRegistryUrl")
