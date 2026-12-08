@@ -1,5 +1,6 @@
 package ch.admin.bj.swiyu.didtoolbox;
 
+import ch.admin.bj.swiyu.didtoolbox.model.CryptographicAlgorithm;
 import ch.admin.bj.swiyu.didtoolbox.model.DidLogMetaPeekerException;
 import ch.admin.bj.swiyu.didtoolbox.model.TdwDidLogMetaPeeker;
 import ch.admin.bj.swiyu.didtoolbox.model.WebVerifiableHistoryDidLogMetaPeeker;
@@ -18,6 +19,7 @@ import com.nimbusds.jwt.SignedJWT;
 
 import java.text.ParseException;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Set;
 
 /**
@@ -108,8 +110,8 @@ public class ProofOfPossessionVerifier {
         // - use id of document instead of kid
         // - use secure string comparison method
         // - add check for nbf if present
-        var algorithm = signedJWT.getHeader().getAlgorithm();
-        if (!Set.of(JWSAlgorithm.ES256, JWSAlgorithm.EdDSA).contains(algorithm)) {
+        var algorithm = CryptographicAlgorithm.fromJWSAlgorithm(signedJWT.getHeader().getAlgorithm());
+        if (algorithm.isEmpty()) {
             throw ProofOfPossessionVerifierException.unsupportedAlgorithm(algorithm.toString());
         }
 
@@ -152,14 +154,10 @@ public class ProofOfPossessionVerifier {
 
 
         try {
-            JWSVerifier jwsVerifier;
             // if else pattern because final class instances cannot be used as cases for a switch statement
-            if (JWSAlgorithm.EdDSA.equals(algorithm)) {
-               jwsVerifier = new Ed25519Verifier(jwk.toOctetKeyPair());
-            } else if (JWSAlgorithm.ES256.equals(algorithm)) {
-               jwsVerifier = new ECDSAVerifier(jwk.toECKey());
-            } else {
-                throw new RuntimeException("Tried to construct a JWS verifier of an algorithm that's not supported and should have been caught earlier."); // NOPMD: code is unreachable
+            JWSVerifier jwsVerifier = switch (algorithm.get()) {
+                case CryptographicAlgorithm.ED25519 -> new Ed25519Verifier(jwk.toOctetKeyPair());
+                case CryptographicAlgorithm.P256 -> new ECDSAVerifier(jwk.toECKey());
             };
 
             if (!signedJWT.verify(jwsVerifier)) {

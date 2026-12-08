@@ -76,7 +76,7 @@ class ProofOfPossessionCreatorTest extends AbstractUtilTestBase {
         assertEquals(nonce, payload.get("nonce").toString());
 
         // verify proof
-        assertDoesNotThrow(() -> new ProofOfPossessionVerifier(didLog).isValid(pop, nonce));
+        assertDoesNotThrow(() -> new ProofOfPossessionVerifier(didLog).verify(pop, nonce));
     }
 
     @Test

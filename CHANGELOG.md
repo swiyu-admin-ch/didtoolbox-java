@@ -1,5 +1,10 @@
 # DID Toolbox changelog
 
+## 2.3.2 -  8.12.2026
+
+### Fixed
+- Allow creation of Ed25519 PoP through the CLI and fix its validation `(#1664)`
+
 ## 2.3.1 -  2.12.2026
 
 ### Changed

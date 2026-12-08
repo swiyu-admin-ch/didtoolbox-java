@@ -1,6 +1,9 @@
 package ch.admin.bj.swiyu.didtoolbox;
 
+import ch.admin.bj.swiyu.didtoolbox.model.CryptographicAlgorithm;
+import ch.admin.bj.swiyu.didtoolbox.model.VerificationMethod;
 import ch.admin.bj.swiyu.didtoolbox.model.WebVerifiableHistoryDidLogMetaPeeker;
+import ch.admin.bj.swiyu.didtoolbox.webvh.WebVerifiableHistoryCreator;
 import ch.admin.eid.did_sidekicks.DidDoc;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -9,9 +12,13 @@ import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.net.URI;
+import java.net.URL;
 import java.nio.file.Path;
 import java.text.ParseException;
 import java.time.Duration;
+import java.util.Arrays;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
@@ -61,18 +68,24 @@ class ProofOfPossessionVerifierTest extends AbstractUtilTestBase {
 
     @Test
     void verify_withEd25519Key_doesNotThrow() {
-        var didLog = """
-                {"versionId":"1-QmPuz69mEWiTum1PCzmu5zUgdG4vCKWi4FkBZTnMvGYHSa","versionTime":"2026-07-22T07:18:47Z","parameters":{"method":"did:webvh:1.0","scid":"QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP","updateKeys":["z6Mks5QkVWEK4w1GirvtzWpCkXUMoeiCEgTLdmuPTwpzxmLi"],"portable":false},"state":{"id":"did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com","profile_version":"swiss-profile-anchor:1.0.0","authentication":["did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com#auth-key-01","did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com#auth-key-02"],"assertionMethod":["did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com#assert-key-01","did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com#assert-key-02"],"verificationMethod":[{"id":"did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com#auth-key-01","controller":"did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com","type":"JsonWebKey2020","publicKeyJwk":{"kty":"OKP","crv":"Ed25519","x":"OfyYdxv2AjSTMddJHONMFHnXLcZnPiQ1KGFa-AX75x0","kid":"auth-key-01"}},{"id":"did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com#auth-key-02","controller":"did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"auth-key-02","x":"CCw9szn4CYfHmTKluoERTU40QOX68ghbxQWz7HUsjuI","y":"6Bf9ySbmakgFx-aApAN2okcvZ-nqW-HvARS_mQd9010"}},{"id":"did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com#assert-key-01","controller":"did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com","type":"JsonWebKey2020","publicKeyJwk":{"kty":"OKP","crv":"Ed25519","x":"-BfbOxS0VRGntlDa8TmcoXfEZP_EvpgKox67sARrlsE","kid":"assert-key-01"}},{"id":"did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com#assert-key-02","controller":"did:webvh:QmSDKjwjKxjf9Bie8F6V9Up9j6LUtv8TRawKVP64dVQXdP:example.com","type":"JsonWebKey2020","publicKeyJwk":{"kty":"EC","crv":"P-256","kid":"assert-key-02","x":"arXHklzxgekECtQ9QwTfEuCVMrJSdCte7KUWFrKQ8kI","y":"0NS2Z8ydCXU7IJoM86shegENExHgLGPfPx3Yi9YK9kM"}}]},"proof":[{"type":"DataIntegrityProof","cryptosuite":"eddsa-jcs-2022","created":"2026-07-22T07:18:47Z","verificationMethod":"did:key:z6Mks5QkVWEK4w1GirvtzWpCkXUMoeiCEgTLdmuPTwpzxmLi#z6Mks5QkVWEK4w1GirvtzWpCkXUMoeiCEgTLdmuPTwpzxmLi","proofPurpose":"assertionMethod","proofValue":"z53mYjrN7WBdPoxp8LBCMbm7koYAqGCkEJQiu6TqjUTKk8x8oGGcM9PWSUX3mDzXAEuzjjhEFpEcCb4TwjCt6eqRf"}]}
-                """;
-        var jwt = "eyJhbGciOiJFZERTQSIsImtpZCI6ImRpZDp3ZWJ2aDpRbVNES2p3akt4amY5QmllOEY2VjlVcDlqNkxVdHY4VFJhd0tWUDY0ZFZRWGRQOmV4YW1wbGUuY29tI2F1dGgta2V5LTAxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJkaWQ6d2Vidmg6UW1TREtqd2pLeGpmOUJpZThGNlY5VXA5ajZMVXR2OFRSYXdLVlA2NGRWUVhkUDpleGFtcGxlLmNvbSIsImV4cCI6MTAwMDAwMDAwMDAsIm5vbmNlIjoibXlfbm9uY2UiLCJpYXQiOjE3ODQ3MDQ2Mjh9.eOF7PmbJwQ4qDtwpjH3yOVzUL9FC7V2VGEki0xgITOwrSD_uHfXCjZNJhELrno-TwsBaWh0t5Pf__beoT2-0Cw";
+        var didLog = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(TEST_CRYPTO_SUITE)
+                .assertionMethods(Set.of(VerificationMethod.of("assert01", Path.of("src/test/data/public.pem"))))
+                .build().createDidLog(URL.of(new URI("https://identifier-reg.trust-infra.swiyu-int.admin.ch/api/v1/did/18fa7c77-9dd1-4e20-a147-fb1bec146085"), null)));
+        var didLogMeta = assertDoesNotThrow(() -> WebVerifiableHistoryDidLogMetaPeeker.peek(didLog));
+
+        var crypto = assertDoesNotThrow(() -> ProofOfPossessionJWSSigner.of(Path.of("src/test/data/private.pem"), didLogMeta.getDidDoc().getId() + "#assert01"));
+        var proofCreator = new ProofOfPossessionCreator(crypto);
+
+        var pop = assertDoesNotThrow(() -> proofCreator.create(NONCE, ONE_DAY_LONG));
+
         var verifier = assertDoesNotThrow(() -> new ProofOfPossessionVerifier(didLog));
-        var signedJWT = assertDoesNotThrow(() -> SignedJWT.parse(jwt));
-        assertDoesNotThrow(() -> verifier.verify(signedJWT, "my_nonce"));
+        assertDoesNotThrow(() -> verifier.verify(pop, NONCE));
+        assertTrue(() -> verifier.isValid(pop, NONCE));
     }
+
 
     @Test
     void verify_KeyNotInDidLog() {
-        var nonce = "my_nonce";
         signer = assertDoesNotThrow(() -> new EcP256ProofOfPossessionJWSSigner(Path.of("src/test/data/assert-key-01"), didDoc.getId() + "#my-assert-key-01-not-in-doc"));
         var proof = assertDoesNotThrow(() -> new ProofOfPossessionCreator(signer).create(NONCE, ONE_DAY_LONG));
 
@@ -120,7 +133,7 @@ class ProofOfPossessionVerifierTest extends AbstractUtilTestBase {
         var header = mock(JWSHeader.class);
 
         when(jwt.getHeader()).thenReturn(header);
-        when(header.getAlgorithm()).thenReturn(JWSAlgorithm.EdDSA);
+        when(header.getAlgorithm()).thenReturn(JWSAlgorithm.Ed25519);
         when(jwt.getJWTClaimsSet()).thenThrow(new ParseException("mock exception", 1));
 
         var verifier = assertDoesNotThrow(() -> new ProofOfPossessionVerifier(didLog));
@@ -135,7 +148,7 @@ class ProofOfPossessionVerifierTest extends AbstractUtilTestBase {
         var claims = mock(JWTClaimsSet.class);
 
         when(jwt.getHeader()).thenReturn(header);
-        when(header.getAlgorithm()).thenReturn(JWSAlgorithm.EdDSA);
+        when(header.getAlgorithm()).thenReturn(JWSAlgorithm.Ed25519);
         when(jwt.getJWTClaimsSet()).thenReturn(claims);
         when(claims.getStringClaim("nonce")).thenThrow(new ParseException("mock exception", 1));
 
@@ -150,7 +163,7 @@ class ProofOfPossessionVerifierTest extends AbstractUtilTestBase {
         var header = mock(JWSHeader.class);
 
         when(jwt.getHeader()).thenReturn(header);
-        when(header.getAlgorithm()).thenReturn(JWSAlgorithm.EdDSA);
+        when(header.getAlgorithm()).thenReturn(JWSAlgorithm.Ed25519);
         when(jwt.getJWTClaimsSet()).thenThrow(new ParseException("mock exception", 1));
 
         var verifier = assertDoesNotThrow(() -> new ProofOfPossessionVerifier(didLog));
