@@ -7,11 +7,7 @@ import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegri
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
 import com.nimbusds.jose.JOSEException;
 
-import java.security.GeneralSecurityException;
-import java.security.KeyException;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.UnrecoverableEntryException;
+import java.security.*;
 import java.util.Arrays;
 
 /**

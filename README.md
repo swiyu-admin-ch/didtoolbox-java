@@ -8,9 +8,8 @@ An official Swiss Government project made by the [Federal Office of Information 
 as part of the electronic identity (e-ID) project.
 
 This project implements the DID-Toolbox, a helper utility for the purpose of creation, update or deactivation of DIDs
-with respect to one of the following specifications:
-* [DID Web + Verifiable History (`did:webvh`) - v1.0](https://identity.foundation/didwebvh/v1.0/) (default since v1.6.0)
-* [Trust DID Web (`did:tdw`) - v0.3](https://identity.foundation/didwebvh/v0.3/) (deprecated)
+with respect to one of the following specification:
+* [DID Web + Verifiable History (`did:webvh`) - v1.0](https://identity.foundation/didwebvh/v1.0/)
 
 ## Table of contents
 
@@ -56,7 +55,7 @@ Before using the DID-Toolbox, ensure your system meets the following requirement
 - **Internet Connection:** Required for downloading the tool.
 - **Sufficient Disk Space:** Allocate enough disk space for the tool and the generated key materials. 100 MB should suffice, depending on the number of DIDs you intend to generate.
 - **Third-party JCE provider library (OPTIONAL, only in case of Securosys Primus HSM as the source of signing/verifying key pair):** 
-In this case, the required JCE provider (JAR) library is available for download [here](https://nexus.bit.admin.ch/#browse/browse:bit-pki-raw-hosted:securosys%2Fjce) or (alternatively) [here](https://docs.securosys.com/jce/Downloads/).
+In this case, the required JCE provider (JAR) library is available [here](https://docs.securosys.com/jce/Downloads/).
 Once downloaded, the relevant JAR file (`primusX-java8.jar` or `primusX-java11.jar`) is then expected to be stored on the system alongside the DID-Toolbox in the `lib` subdirectory (e.g. as `lib/primusX-java11.jar`).
 Beware that running the DID-Toolbox with `--primus-*` CLI parameters supplied will inevitably/unconditionally fail if none of these libraries is available on the system. 
 
@@ -112,9 +111,6 @@ Usage: didtoolbox [options] [command] [command options]
           --jks-password
             Java KeyStore password used to check the integrity of the keystore, the password used to unlock the keystore. This CLI parameter should 
             always be used exclusively alongside all the other --jks-* CLI parameters
-          --method-version, -m
-            Options: [did:tdw:0.3, did:webvh:1.0]
-            Default: did:webvh:1.0
           --primus-credentials, -p
             A safely stored credentials file required when using (signing/verifying) keys available in the Securosys Primus (HSM) Keystore. It should 
             feature a quartet of the following properties: securosys_primus_host, securosys_primus_port, securosys_primus_user and 
@@ -300,9 +296,8 @@ Usage: didtoolbox [options] [command] [command options]
             On error, print the full cause chain
             Default: false
 
-            
 $ java -jar didtoolbox.jar -V
-didtoolbox 2.3.2
+didtoolbox 2.4.0-SNAPSHOT
 ```
 
 ## Quickstart – Create Your First DID
@@ -675,7 +670,7 @@ java -jar didtoolbox.jar update \
 ### DID Deactivation (Revoke)
 
 Once a created `did.jsonl` file is available, you may also use the `deactivate` subcommand at any point to 
-[**deactivate (revoke)**](https://identity.foundation/didwebvh/v0.3/#deactivate-revoke) this DID:
+[**deactivate (revoke)**](https://identity.foundation/didwebvh/v1.0/#deactivate-revoke) this DID:
 
 ```shell
 java -jar didtoolbox.jar create \
@@ -775,17 +770,16 @@ The CLI exits with one of the following codes:
 ## The DID Toolbox (Java) API
 
 The sole bedrock of DID Toolbox (Java) API are the classes residing in the `did` package:
-* [DidLogCreatorContext](src/main/java/ch/admin/bj/swiyu/didtoolbox/did/context/DidLogCreatorContext.java)
-* [DidLogUpdaterContext](src/main/java/ch/admin/bj/swiyu/didtoolbox/did/context/DidLogUpdaterContext.java)
-* [DidLogDeactivatorContext](src/main/java/ch/admin/bj/swiyu/didtoolbox/did/context/DidLogDeactivatorContext.java)
+* [WebVerifiableHistoryCreator](src/main/java/ch/admin/bj/swiyu/didtoolbox/did/webvh/WebVerifiableHistoryCreator.java)
+* [WebVerifiableHistoryUpdater](src/main/java/ch/admin/bj/swiyu/didtoolbox/did/webvh/WebVerifiableHistoryUpdater.java)
+* [WebVerifiableHistoryDeactivator](src/main/java/ch/admin/bj/swiyu/didtoolbox/did/webvh/WebVerifiableHistoryDeactivator.java)
 
 ![didtoolbox-classes-only](src/main/plantuml/didtoolbox-api-classes-only.svg)
 
-Each of these complementary classes are in charge of DID log manipulation in specification-agnostic fashion
-i.e. regardless of DID method specification, whereas currently supported are only `did:tdw:0.3` (legacy) and `did:webvh:1.0` (final).
-By relying fully on the [Builder (creational) Design Pattern](https://en.wikipedia.org/wiki/Builder_pattern), thus making heavy use of
-[fluent design](https://en.wikipedia.org/wiki/Fluent_interface), these classes are intended to be instantiated exclusively
-via their static `builder()` methods. The relevant Java documentation also feature some typical usage examples.
+Each of these complementary classes are in charge of a [DID Method Operation](https://identity.foundation/didwebvh/v1.0/#did-method-operations).
+By relying on the [Builder (creational) Design Pattern](https://en.wikipedia.org/wiki/Builder_pattern), thus making heavy use of [fluent design](https://en.wikipedia.org/wiki/Fluent_interface), 
+these classes are intended to be instantiated exclusively via their static `builder()` methods. 
+The relevant Java documentation also feature some typical usage examples.
 
 For further details, please see the relevant [PlantUML diagrams](src/main/plantuml/README.md).
 
@@ -808,8 +802,6 @@ add the following entry to `dependencies` section in your `build.gradle.kts` (Ko
 ```kotlin
 implementation("ch.admin.swiyu:didtoolbox:[ANY_AVAILABLE_VERSION]")
 ```
-
-Various indicative code examples of using the (Java) API are available in the [examples](examples) directory.
 
 ## Additional Information
 - **Output Directory**: When creating new DIDs, the `.didtoolbox` directory is automatically created in the current working directory. Ensure you have the necessary permissions to create and write to this directory.

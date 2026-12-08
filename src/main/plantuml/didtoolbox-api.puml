@@ -4,19 +4,72 @@
 left to right direction
 
 
-class ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite {
-	{field} #cryptoSuite : ch.admin.eid.did_sidekicks.EddsaJcs2022Cryptosuite
-	{field} #signingKey : ch.admin.eid.did_sidekicks.Ed25519SigningKey
-	{method} +generateSignature ( param[B1 : [B ) : [B
+class ch.admin.bj.swiyu.didtoolbox.cryptography.EcP256ProofOfPossessionJWSSigner {
+	{field} #signingKey : ECKey
+	{method} +getAlgorithm () : JWSAlgorithm
+	{method} +getJCAContext () : JCAContext
+	{method} +getKid () : String
+	{method} +sign ( paramJWSHeader1 : JWSHeader , param[B2 : byte[] ) : Base64URL
+	{method} +supportedJWSAlgorithms () : Set
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.cryptography.EdDsaJcs2022JWSSigner {
+	{method} +sign ( paramJWSHeader1 : JWSHeader , param[B2 : byte[] ) : Base64URL
+	{method} +supportedJWSAlgorithms () : Set
+}
+
+
+interface ch.admin.bj.swiyu.didtoolbox.cryptography.ProofOfPossessionJWSSigner {
+	{method}  {abstract} +getAlgorithm () : JWSAlgorithm
+	{method}  {abstract} +getKid () : String
+	{method}  {static} +of ( paramPath1 : Path , paramString2 : String ) : ProofOfPossessionJWSSigner
+	{method}  {static} +of ( paramJWSSigner1 : JWSSigner , paramString2 : String , paramJWSAlgorithm3 : JWSAlgorithm ) : ProofOfPossessionJWSSigner
+	{method}  {static} +of ( paramPrimusKeyStoreLoader1 : PrimusKeyStoreLoader , paramString2 : String , param[C3 : char[] , paramString4 : String ) : ProofOfPossessionJWSSigner
+	{method} +supportedJWSAlgorithms () : Set
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.cryptography.primus.HsmProofOfPossessionJWSSigner {
+	{method} +getAlgorithm () : JWSAlgorithm
+	{method} +getJCAContext () : JCAContext
+	{method}  {static} +newPkcs11Signer ( paramString1 : String , paramString2 : String , paramString3 : String , paramString4 : String ) : HsmProofOfPossessionJWSSigner
+	{method}  {static} +newPrimusSigner ( paramPrimusKeyStoreLoader1 : PrimusKeyStoreLoader , paramString2 : String , param[C3 : char[] , paramString4 : String ) : HsmProofOfPossessionJWSSigner
+	{method} +sign ( paramJWSHeader1 : JWSHeader , param[B2 : byte[] ) : Base64URL
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusEd25519ProofOfPossessionJWSSignerImpl {
+	{method} +getAlgorithm () : JWSAlgorithm
+	{method} +sign ( paramJWSHeader1 : JWSHeader , param[B2 : byte[] ) : Base64URL
+	{method} +supportedJWSAlgorithms () : Set
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusEdDsaJcs2022VcDataIntegrityCryptographicSuite {
+	{method} +generateSignature ( param[B1 : byte[] ) : byte[]
 	{method} +getVerificationKeyMultibase () : String
-	{method} +verifyStrict ( param[B1 : [B , param[B2 : [B ) : boolean
-	{method} +writePkcs8PemFile ( paramPath1 : java.nio.file.Path ) : void
-	{method} +writePublicKeyPemFile ( paramPath1 : java.nio.file.Path ) : void
+	{method}  {static} #optionallyUnderifyRS ( param[B1 : byte[] ) : byte[]
+	{method} +verify ( param[B1 : byte[] , param[B2 : byte[] ) : boolean
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite {
+	{field} #cryptoSuite : EddsaJcs2022Cryptosuite
+	{field} #signingKey : Ed25519SigningKey
+	{method} +generateSignature ( param[B1 : byte[] ) : byte[]
+	{method} +getVerificationKeyMultibase () : String
+	{method} +verifyStrict ( param[B1 : byte[] , param[B2 : byte[] ) : boolean
+	{method} +writePkcs8PemFile ( paramPath1 : Path ) : void
+	{method} +writePublicKeyPemFile ( paramPath1 : Path ) : void
 }
 
 
 interface ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite {
-	{method} +buildDataIntegrityProof ( paramJsonObject1 : com.google.gson.JsonObject , paramString2 : String , paramString3 : String , paramZonedDateTime4 : java.time.ZonedDateTime ) : com.google.gson.JsonObject
+	{method} +buildDataIntegrityProof ( paramJsonObject1 : JsonObject , paramString2 : String , paramString3 : String , paramZonedDateTime4 : ZonedDateTime ) : JsonObject
+	{method}  {abstract} +generateSignature ( param[B1 : byte[] ) : byte[]
+	{method}  {abstract} +getVerificationKeyMultibase () : String
+	{method} +isKeyMultibaseInSet ( paramSet1 : Set ) : boolean
 	{method} +verifyProof ( paramString1 : String , paramString2 : String ) : boolean
 }
 
@@ -25,100 +78,10 @@ class ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrit
 }
 
 
-interface ch.admin.bj.swiyu.didtoolbox.did.VerificationMethodKeyProvider {
-	{method}  {abstract} +generateSignature ( param[B1 : [B ) : [B
-	{method}  {abstract} +getVerificationKeyMultibase () : String
-	{method} +isKeyMultibaseInSet ( paramSet1 : java.util.Set ) : boolean
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext {
-	{method}  {static} +builder ( paramDidMethodEnum1 : ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum , paramVcDataIntegrityCryptographicSuite2 : ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder
-	{method} +create ( paramURL1 : java.net.URL ) : String
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder {
-	{method} +assertionMethods ( paramSet1 : java.util.Set ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder
-	{method} +authentications ( paramSet1 : java.util.Set ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder
-	{method} +build () : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext
-	{method} +cryptographicSuite ( paramVcDataIntegrityCryptographicSuite1 : ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder
-	{method} +didMethod ( paramDidMethodEnum1 : ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder
-	{method} +nextKeyHashesDidMethodParameter ( paramSet1 : java.util.Set ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder
-	{method} +toString () : String
-	{method} +updateKeysDidMethodParameter ( paramSet1 : java.util.Set ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder
-}
-
-
-interface ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorStrategy {
-	{method}  {abstract} +createDidLog ( paramURL1 : java.net.URL ) : String
-	{method}  {abstract} +createDidLog ( paramURL1 : java.net.URL , paramZonedDateTime2 : java.time.ZonedDateTime ) : String
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorStrategyException {
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext {
-	{method}  {static} +builder ( paramDidMethodEnum1 : ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum , paramVcDataIntegrityCryptographicSuite2 : ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext$DidLogDeactivatorContextBuilder
-	{method} +deactivate ( paramString1 : String ) : String
-	{method} +deactivate ( paramFile1 : java.io.File ) : String
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext$DidLogDeactivatorContextBuilder {
-	{method} +build () : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext
-	{method} +cryptographicSuite ( paramVcDataIntegrityCryptographicSuite1 : ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext$DidLogDeactivatorContextBuilder
-	{method} +didMethod ( paramDidMethodEnum1 : ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext$DidLogDeactivatorContextBuilder
-	{method} +toString () : String
-}
-
-
-interface ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorStrategy {
-	{method}  {abstract} +deactivateDidLog ( paramString1 : String ) : String
-	{method}  {abstract} +deactivateDidLog ( paramFile1 : java.io.File ) : String
-	{method}  {abstract} +deactivateDidLog ( paramString1 : String , paramZonedDateTime2 : java.time.ZonedDateTime ) : String
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorStrategyException {
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext {
-	{method}  {static} +builder ( paramDidMethodEnum1 : ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum , paramVcDataIntegrityCryptographicSuite2 : ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder
-	{method} +update ( paramString1 : String ) : String
-	{method} +update ( paramFile1 : java.io.File ) : String
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder {
-	{method} +assertionMethods ( paramSet1 : java.util.Set ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder
-	{method} +authentications ( paramSet1 : java.util.Set ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder
-	{method} +build () : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext
-	{method} +cryptographicSuite ( paramVcDataIntegrityCryptographicSuite1 : ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder
-	{method} +didMethod ( paramDidMethodEnum1 : ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder
-	{method} +nextKeyHashesDidMethodParameter ( paramSet1 : java.util.Set ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder
-	{method} +toString () : String
-	{method} +updateKeysDidMethodParameter ( paramSet1 : java.util.Set ) : ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder
-}
-
-
-interface ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterStrategy {
-	{method}  {abstract} +updateDidLog ( paramString1 : String ) : String
-	{method}  {abstract} +updateDidLog ( paramFile1 : java.io.File ) : String
-	{method}  {abstract} +updateDidLog ( paramString1 : String , paramZonedDateTime2 : java.time.ZonedDateTime ) : String
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterStrategyException {
-}
-
-
-enum ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum {
-	{field} +did:tdw:0.3
-	{field} +did:webvh:1.0
+class ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder {
+	{method} +assertionMethods ( paramSet1 : Set ) : DidDocumentBuilder
+	{method} +authentications ( paramSet1 : Set ) : DidDocumentBuilder
+	{method} +build ( paramString1 : String ) : JsonObject
 }
 
 
@@ -128,102 +91,161 @@ class ch.admin.bj.swiyu.didtoolbox.did.model.JsonWebKeyVerificationMethod {
 	{method} +getPublicKey () : String
 	{method} +getType () : String
 	{method} +hashCode () : int
-	{method} +toVerificationMethodEntry ( paramString1 : String ) : com.google.gson.JsonObject
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.model.NamedDidMethodParameters {
-	{field} +deactivated : Boolean
-	{field} +nextKeyHashes : java.util.Set
-	{field} +scid : String
-	{field} +updateKeys : java.util.Set
-	{method} +getDidMethodEnum () : ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum
+	{method} +toVerificationMethodEntry ( paramString1 : String ) : JsonObject
 }
 
 
 interface ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter {
-	{method}  {static} +collectHashesIntoJsonArray ( paramSet1 : java.util.Set ) : com.google.gson.JsonArray
+	{method}  {static} +collectHashesIntoJsonArray ( paramSet1 : Set ) : JsonArray
 	{method} +defaultEquals ( paramObject1 : Object ) : boolean
 	{method}  {abstract} +getNextKeyHash () : String
-	{method}  {static} +of ( paramString1 : String ) : ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter
-	{method}  {static} +of ( paramPath;1 : [Ljava.nio.file.Path; ) : java.util.Set
-	{method}  {static} +of ( paramPublicKey;1 : [Ljava.security.PublicKey; ) : java.util.Set
-	{method}  {static} +of ( paramPath1 : java.nio.file.Path ) : ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter
-	{method}  {static} +of ( paramPublicKey1 : java.security.PublicKey ) : ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter
-	{method}  {static} +of ( paramSet1 : java.util.Set ) : java.util.Set
-}
-
-
-class ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameterException {
+	{method}  {static} +of ( paramPath1 : Path ) : NextKeyHashesDidMethodParameter
+	{method}  {static} +of ( paramPath;1 : Path[] ) : Set
+	{method}  {static} +of ( paramPublicKey1 : PublicKey ) : NextKeyHashesDidMethodParameter
+	{method}  {static} +of ( paramPublicKey;1 : PublicKey[] ) : Set
+	{method}  {static} +of ( paramSet1 : Set ) : Set
+	{method}  {static} +of ( paramString1 : String ) : NextKeyHashesDidMethodParameter
 }
 
 
 interface ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter {
 	{method} +defaultEquals ( paramObject1 : Object ) : boolean
 	{method}  {abstract} +getUpdateKey () : String
-	{method}  {static} +of ( paramString1 : String ) : ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter
-	{method}  {static} +of ( paramPath;1 : [Ljava.nio.file.Path; ) : java.util.Set
-	{method}  {static} +of ( paramPublicKey;1 : [Ljava.security.PublicKey; ) : java.util.Set
-	{method}  {static} +of ( paramPath1 : java.nio.file.Path ) : ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter
-	{method}  {static} +of ( paramPublicKey1 : java.security.PublicKey ) : ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter
-	{method}  {static} +of ( paramSet1 : java.util.Set ) : java.util.Set
+	{method}  {static} +of ( paramPath1 : Path ) : UpdateKeysDidMethodParameter
+	{method}  {static} +of ( paramPath;1 : Path[] ) : Set
+	{method}  {static} +of ( paramPublicKey1 : PublicKey ) : UpdateKeysDidMethodParameter
+	{method}  {static} +of ( paramPublicKey;1 : PublicKey[] ) : Set
+	{method}  {static} +of ( paramSet1 : Set ) : Set
+	{method}  {static} +of ( paramString1 : String ) : UpdateKeysDidMethodParameter
 }
 
 
-class ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameterException {
+class ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistory {
+	{method} +build ( paramDidMethodEnum1 : DidMethodEnum , paramString2 : String , paramZonedDateTime3 : ZonedDateTime , paramVcDataIntegrityCryptographicSuite4 : VcDataIntegrityCryptographicSuite ) : String
+	{method} +buildInitial ( paramDidMethodEnum1 : DidMethodEnum , paramURL2 : URL , paramZonedDateTime3 : ZonedDateTime , paramVcDataIntegrityCryptographicSuite4 : VcDataIntegrityCryptographicSuite ) : String
+	{method} #buildMethodParameters ( paramDidMethodEnum1 : DidMethodEnum , paramboolean2 : boolean ) : JsonObject
+	{method}  {static} +isKeyRotationActive ( paramMap1 : Map ) : boolean
+	{method}  {static} +resolveLog ( paramString1 : String ) : DidDocExtended
+	{method} +setDeactivated ( paramboolean1 : boolean ) : void
 }
 
 
-interface ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod {
-	{method} +defaultEquals ( paramObject1 : Object ) : boolean
-	{method}  {abstract} +getIdFragment () : String
-	{method}  {abstract} +getPublicKey () : String
-	{method}  {abstract} +getType () : String
-	{method}  {static} +ofEcPublicKey ( paramString1 : String , paramECPublicKey2 : java.security.interfaces.ECPublicKey ) : ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod
-	{method}  {static} +ofJWK ( paramString1 : String , paramString2 : String ) : ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod
-	{method}  {static} +ofPEM ( paramString1 : String , paramString2 : String ) : ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod
-	{method}  {static} +ofPEMPath ( paramString1 : String , paramPath2 : java.nio.file.Path ) : ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod
-	{method} +toVerificationMethodEntry ( paramString1 : String ) : com.google.gson.JsonObject
+class ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator {
+	{method}  {static} +builder ( paramDidDocumentBuilder1 : DidDocumentBuilder , paramVcDataIntegrityCryptographicSuite2 : VcDataIntegrityCryptographicSuite ) : WebVerifiableHistoryCreatorBuilder
+	{method} +createDidLog ( paramURL1 : URL ) : String
+	{method} +createDidLog ( paramURL1 : URL , paramZonedDateTime2 : ZonedDateTime ) : String
 }
 
 
-class ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethodException {
+class ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator$WebVerifiableHistoryCreatorBuilder {
+	{method} +build () : WebVerifiableHistoryCreator
+	{method} +cryptographicSuite ( paramVcDataIntegrityCryptographicSuite1 : VcDataIntegrityCryptographicSuite ) : WebVerifiableHistoryCreatorBuilder
+	{method} +didDocumentBuilder ( paramDidDocumentBuilder1 : DidDocumentBuilder ) : WebVerifiableHistoryCreatorBuilder
+	{method} +didMethod ( paramDidMethodEnum1 : DidMethodEnum ) : WebVerifiableHistoryCreatorBuilder
+	{method} +nextKeyHashes ( paramSet1 : Set ) : WebVerifiableHistoryCreatorBuilder
+	{method} +toString () : String
+	{method} +updateKeys ( paramSet1 : Set ) : WebVerifiableHistoryCreatorBuilder
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryDeactivator {
+	{method}  {static} +builder ( paramVcDataIntegrityCryptographicSuite1 : VcDataIntegrityCryptographicSuite ) : WebVerifiableHistoryDeactivatorBuilder
+	{method} +deactivateDidLog ( paramString1 : String ) : String
+	{method} +deactivateDidLog ( paramString1 : String , paramZonedDateTime2 : ZonedDateTime ) : String
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryDeactivator$WebVerifiableHistoryDeactivatorBuilder {
+	{method} +build () : WebVerifiableHistoryDeactivator
+	{method} +cryptographicSuite ( paramVcDataIntegrityCryptographicSuite1 : VcDataIntegrityCryptographicSuite ) : WebVerifiableHistoryDeactivatorBuilder
+	{method} +didMethod ( paramDidMethodEnum1 : DidMethodEnum ) : WebVerifiableHistoryDeactivatorBuilder
+	{method} +toString () : String
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryException {
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater {
+	{method}  {static} +builder ( paramDidDocumentBuilder1 : DidDocumentBuilder , paramVcDataIntegrityCryptographicSuite2 : VcDataIntegrityCryptographicSuite ) : WebVerifiableHistoryUpdaterBuilder
+	{method} +updateDidLog ( paramString1 : String ) : String
+	{method} +updateDidLog ( paramString1 : String , paramZonedDateTime2 : ZonedDateTime ) : String
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater$WebVerifiableHistoryUpdaterBuilder {
+	{method} +build () : WebVerifiableHistoryUpdater
+	{method} +cryptographicSuite ( paramVcDataIntegrityCryptographicSuite1 : VcDataIntegrityCryptographicSuite ) : WebVerifiableHistoryUpdaterBuilder
+	{method} +didDocumentBuilder ( paramDidDocumentBuilder1 : DidDocumentBuilder ) : WebVerifiableHistoryUpdaterBuilder
+	{method} +didMethod ( paramDidMethodEnum1 : DidMethodEnum ) : WebVerifiableHistoryUpdaterBuilder
+	{method} +nextKeyHashes ( paramSet1 : Set ) : WebVerifiableHistoryUpdaterBuilder
+	{method} +toString () : String
+	{method} +updateKeys ( paramSet1 : Set ) : WebVerifiableHistoryUpdaterBuilder
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionCreator {
+	{method} +create ( paramString1 : String , paramDuration2 : Duration ) : SignedJWT
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionCreatorException {
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifier {
+	{method} +isValid ( paramSignedJWT1 : SignedJWT , paramString2 : String ) : boolean
+	{method} +verify ( paramSignedJWT1 : SignedJWT , paramString2 : String ) : void
+}
+
+
+class ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifierException {
+}
+
+
+enum ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifierException$ErrorCause {
+	{field} +EXPIRED
+	{field} +FAILED_TO_VERIFY
+	{field} +INVALID_NONCE
+	{field} +INVALID_SIGNATURE
+	{field} +KEY_MISMATCH
+	{field} +MALFORMED_CLAIM_KID
+	{field} +UNPARSABLE
+	{field} +UNSUPPORTED_ALGORITHM
 }
 
 
 
 
+ch.admin.bj.swiyu.didtoolbox.cryptography.EcP256ProofOfPossessionJWSSigner ..|>  ch.admin.bj.swiyu.didtoolbox.cryptography.ProofOfPossessionJWSSigner
+ch.admin.bj.swiyu.didtoolbox.cryptography.EdDsaJcs2022JWSSigner --|>  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite
+ch.admin.bj.swiyu.didtoolbox.cryptography.primus.HsmProofOfPossessionJWSSigner ..|>  ch.admin.bj.swiyu.didtoolbox.cryptography.ProofOfPossessionJWSSigner
+ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusEd25519ProofOfPossessionJWSSignerImpl --|>  ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusEdDsaJcs2022VcDataIntegrityCryptographicSuite
+ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusEd25519ProofOfPossessionJWSSignerImpl ..|>  ch.admin.bj.swiyu.didtoolbox.cryptography.ProofOfPossessionJWSSigner
+ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusEdDsaJcs2022VcDataIntegrityCryptographicSuite ..|>  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite
 ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite ..|>  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite
-ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite ..|>  ch.admin.bj.swiyu.didtoolbox.did.VerificationMethodKeyProvider
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter : nextKeyHashesDidMethodParameter
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter : updateKeysDidMethodParameter
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod : assertionMethods
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod : authentications
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext -->  ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum : didMethod
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter : nextKeyHashesDidMethodParameter$value
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter : updateKeysDidMethodParameter$value
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod : assertionMethods$value
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod : authentications$value
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext$DidLogCreatorContextBuilder -->  ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum : didMethod$value
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext -->  ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum : didMethod
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext$DidLogDeactivatorContextBuilder -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext$DidLogDeactivatorContextBuilder -->  ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum : didMethod$value
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter : nextKeyHashesDidMethodParameter
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter : updateKeysDidMethodParameter
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod : assertionMethods
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod : authentications
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext -->  ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum : didMethod
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter : nextKeyHashesDidMethodParameter$value
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter : updateKeysDidMethodParameter$value
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod : assertionMethods$value
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod : authentications$value
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
-ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext$DidLogUpdaterContextBuilder -->  ch.admin.bj.swiyu.didtoolbox.did.model.DidMethodEnum : didMethod$value
-ch.admin.bj.swiyu.didtoolbox.did.model.JsonWebKeyVerificationMethod ..|>  ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistory *--  ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder : didDocumentBuilder
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter : nextKeyHashes
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter : updateKeys
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator -->  ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder : didDocumentBuilder
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator$WebVerifiableHistoryCreatorBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter : nextKeyHashes$value
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator$WebVerifiableHistoryCreatorBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter : updateKeys$value
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator$WebVerifiableHistoryCreatorBuilder -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator$WebVerifiableHistoryCreatorBuilder -->  ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder : didDocumentBuilder
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryDeactivator -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryDeactivator$WebVerifiableHistoryDeactivatorBuilder -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter : nextKeyHashes
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter : updateKeys
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater -->  ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder : didDocumentBuilder
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater$WebVerifiableHistoryUpdaterBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.NextKeyHashesDidMethodParameter : nextKeyHashes$value
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater$WebVerifiableHistoryUpdaterBuilder "1" o-- "0..*"  ch.admin.bj.swiyu.didtoolbox.did.model.UpdateKeysDidMethodParameter : updateKeys$value
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater$WebVerifiableHistoryUpdaterBuilder -->  ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuite : cryptographicSuite
+ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryUpdater$WebVerifiableHistoryUpdaterBuilder -->  ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder : didDocumentBuilder
+ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionCreator *--  ch.admin.bj.swiyu.didtoolbox.cryptography.ProofOfPossessionJWSSigner : signer
+ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifierException *--  ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifierException$ErrorCause : errorCause
 
 
 @enduml

@@ -14,7 +14,6 @@ public class CommandParametersValidator implements IParametersValidator {
         validateBoundParameters(parameters);
     }
 
-    @SuppressWarnings("PMD.NPathComplexity")
     private static void validateAmbiguousParameters(Map<String, Object> parameters) {
         var isSigningKeyFileParamSupplied = (
                 parameters.get(CommandParameterNames.PARAM_NAME_LONG_SIGNING_KEY_FILE) != null
@@ -38,7 +37,6 @@ public class CommandParametersValidator implements IParametersValidator {
         }
     }
 
-    @SuppressWarnings("PMD.NPathComplexity")
     private static void validateBoundParameters(Map<String, Object> parameters) {
         var isJksFileParamSupplied = (parameters.get(CommandParameterNames.PARAM_NAME_LONG_JKS_FILE) != null || parameters.get(CommandParameterNames.PARAM_NAME_SHORT_JKS_FILE) != null);
         var isJksAliasParamSupplied = parameters.get(CommandParameterNames.PARAM_NAME_LONG_JKS_ALIAS) != null;

@@ -1,7 +1,5 @@
 package ch.admin.bj.swiyu.didtoolbox.cryptography.primus;
 
-import ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusKeyStoreInitializationException;
-import ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusKeyStoreLoader;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -98,6 +96,7 @@ public class SecurosysPrimusKeyStoreLoaderTest {
 
 
     KeyStore primusKeyStore = mock(KeyStore.class);
+
     // Class used to inject a custom keystore.
     class TestPrimusKeyStoreLoader extends PrimusKeyStoreLoader {
         public TestPrimusKeyStoreLoader() throws PrimusKeyStoreInitializationException {
@@ -120,7 +119,7 @@ public class SecurosysPrimusKeyStoreLoaderTest {
 
     @Test
     void testConstructor_keyStoreNotNull_success() throws IOException {
-        var loader =  assertDoesNotThrow(() -> new TestPrimusKeyStoreLoader());
+        var loader = assertDoesNotThrow(() -> new TestPrimusKeyStoreLoader());
         assertNotNull(loader.getKeyStore());
     }
 
@@ -141,7 +140,7 @@ public class SecurosysPrimusKeyStoreLoaderTest {
         };
         doNothing().when(primusKeyStore).load(argThat(streamMatcher), isNull());
         File configFile = new File(TEST_DATA_PATH_PREFIX + "primus_configurations/AllParams");
-        var loader =  assertDoesNotThrow(() -> new TestPrimusKeyStoreLoader(configFile));
+        var loader = assertDoesNotThrow(() -> new TestPrimusKeyStoreLoader(configFile));
         assertNotNull(loader);
     }
 
@@ -171,7 +170,7 @@ public class SecurosysPrimusKeyStoreLoaderTest {
         var passwordArray = password.toCharArray();
         var byteStream = assertDoesNotThrow(() -> PrimusKeyStoreLoader.SecurosysPrimusEnvironment.build(host, port, user, passwordArray));
         var resultString = new String(byteStream, Charset.defaultCharset());
-        assertTrue(expected.trim().equals(resultString.trim()), "Expected:\n" + expected + "\n but got instead:\n" + resultString);
+        assertEquals(expected.trim(), resultString.trim(), "Expected:\n" + expected + "\n but got instead:\n" + resultString);
         assertNotEquals(password, new String(passwordArray)); // expect password to have been cleaned
     }
 

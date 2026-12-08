@@ -3,10 +3,10 @@ package ch.admin.bj.swiyu.didtoolbox.pop;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.EcP256ProofOfPossessionJWSSigner;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.ProofOfPossessionJWSSigner;
 import ch.admin.bj.swiyu.didtoolbox.did.AbstractUtilTestBase;
-import ch.admin.bj.swiyu.didtoolbox.did.model.JsonWebKeyVerificationMethod;
+import ch.admin.bj.swiyu.didtoolbox.did.DidDocumentBuilder;
 import ch.admin.bj.swiyu.didtoolbox.did.model.VerificationMethod;
+import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistory;
 import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryCreator;
-import ch.admin.bj.swiyu.didtoolbox.did.webvh.WebVerifiableHistoryDidLogMetaPeeker;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import org.junit.jupiter.api.Test;
@@ -31,7 +31,7 @@ class ProofOfPossessionCreatorTest extends AbstractUtilTestBase {
         var nonce = "test_nonce";
 
         var didLog = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
-        var didLogMeta = WebVerifiableHistoryDidLogMetaPeeker.peek(didLog);
+        var didLogMeta = WebVerifiableHistory.resolveLog(didLog);
 
         var crypto = ProofOfPossessionJWSSigner.of(Path.of("src/test/data/assert-key-01"), didLogMeta.getDidDoc().getId() + "#my-assert-key-01");
         var proofCreator = new ProofOfPossessionCreator(crypto);
@@ -57,10 +57,11 @@ class ProofOfPossessionCreatorTest extends AbstractUtilTestBase {
     void create_withEd25519_returnsValidJWT() throws Exception {
         var nonce = "test_nonce";
 
-        var didLog = WebVerifiableHistoryCreator.builder(TEST_CRYPTO_SUITE)
-                .assertionMethods(Set.of(VerificationMethod.ofPEMPath("assert01", Path.of("src/test/data/public.pem"))))
+        var didLog = WebVerifiableHistoryCreator.builder(new DidDocumentBuilder()
+                        .assertionMethods(Set.of(VerificationMethod.ofPEMPath("assert01", Path.of("src/test/data/public.pem")))),
+                TEST_CRYPTO_SUITE)
                 .build().createDidLog(URL.of(new URI("https://identifier-reg.trust-infra.swiyu-int.admin.ch/api/v1/did/18fa7c77-9dd1-4e20-a147-fb1bec146085"), null));
-        var didLogMeta = WebVerifiableHistoryDidLogMetaPeeker.peek(didLog);
+        var didLogMeta = WebVerifiableHistory.resolveLog(didLog);
 
         var crypto = ProofOfPossessionJWSSigner.of(Path.of("src/test/data/private.pem"), didLogMeta.getDidDoc().getId() + "#assert01");
         var proofCreator = new ProofOfPossessionCreator(crypto);
@@ -103,7 +104,7 @@ class ProofOfPossessionCreatorTest extends AbstractUtilTestBase {
         var nonce = "test_nonce";
 
         var didLog = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
-        var didLogMeta = WebVerifiableHistoryDidLogMetaPeeker.peek(didLog);
+        var didLogMeta = WebVerifiableHistory.resolveLog(didLog);
 
         var crypto = new EcP256ProofOfPossessionJWSSigner(Path.of("src/test/data/assert-key-01"), didLogMeta.getDidDoc().getId() + "#my-assert-key-01");
         var proofCreator = new ProofOfPossessionCreator(crypto);
@@ -114,7 +115,7 @@ class ProofOfPossessionCreatorTest extends AbstractUtilTestBase {
     @Test
     void create_withNonce_returnsJWTWithNullNonce() throws Exception {
         var didLog = buildInitialWebVerifiableHistoryDidLogEntry(TEST_CRYPTO_SUITE);
-        var didLogMeta = WebVerifiableHistoryDidLogMetaPeeker.peek(didLog);
+        var didLogMeta = WebVerifiableHistory.resolveLog(didLog);
 
         var crypto = new EcP256ProofOfPossessionJWSSigner(Path.of("src/test/data/assert-key-01"), didLogMeta.getDidDoc().getId() + "#my-assert-key-01");
         var proofCreator = new ProofOfPossessionCreator(crypto);

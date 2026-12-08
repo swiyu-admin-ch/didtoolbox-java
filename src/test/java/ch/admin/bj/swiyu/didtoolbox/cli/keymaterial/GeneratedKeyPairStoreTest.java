@@ -36,10 +36,10 @@ class GeneratedKeyPairStoreTest {
         var store = new GeneratedKeyPairStore(new File(tmpDir.toString(), ".didtoolbox").getPath());
         assertDoesNotThrow(() -> store.storeKeysOnDisk(keys, false));
 
-        assertTrue(new File(tmpDir.toString() + File.separator + ".didtoolbox").exists());
-        var privateKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519");
+        assertTrue(new File(tmpDir + File.separator + ".didtoolbox").exists());
+        var privateKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519");
         assertTrue(privateKey.exists());
-        var publicKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519.pub");
+        var publicKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519.pub");
         assertTrue(publicKey.exists());
 
         var cryptoSuite = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(privateKey.toPath());
@@ -62,7 +62,7 @@ class GeneratedKeyPairStoreTest {
         var exc = assertThrowsExactly(CommandException.class, () -> store.storeKeysOnDisk(newKeys, false));
         assertTrue(exc.getMessage().contains("The PEM file(s) exist(s) already and will remain intact until overwrite mode is engaged"));
 
-        var privateKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519");
+        var privateKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519");
         var cryptoSuite = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(privateKey.toPath());
         assertEquals(keys.getVerificationKeyMultibase(), cryptoSuite.getVerificationKeyMultibase()); // should be old keys
     }
@@ -76,7 +76,7 @@ class GeneratedKeyPairStoreTest {
         var store = new GeneratedKeyPairStore(new File(tmpDir.toString(), ".didtoolbox").getPath());
         assertDoesNotThrow(() -> store.storeKeysOnDisk(keys, true));
 
-        var privateKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519");
+        var privateKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519");
         var cryptoSuite = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(privateKey.toPath());
         assertEquals(keys.getVerificationKeyMultibase(), cryptoSuite.getVerificationKeyMultibase());
     }
@@ -96,10 +96,10 @@ class GeneratedKeyPairStoreTest {
         var newKeys = new EdDsaJcs2022VcDataIntegrityCryptographicSuite();
         assertDoesNotThrow(() -> store.storeKeysOnDisk(newKeys, true));
 
-        var privateKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519");
+        var privateKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519");
         var cryptoSuite = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(privateKey.toPath());
         assertEquals(newKeys.getVerificationKeyMultibase(), cryptoSuite.getVerificationKeyMultibase()); // should be new keys
-        var publicKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519.pub");
+        var publicKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519.pub");
         assertEquals(newKeys.getVerificationKeyMultibase(), PemUtils.readEd25519PublicKeyPemFileToMultibase(publicKey.toPath())); // should be new keys
     }
 
@@ -135,10 +135,10 @@ class GeneratedKeyPairStoreTest {
         Set<File> keys = new HashSet<>();
         assertDoesNotThrow(() -> store.generateAndSaveNewKey(false, keys));
 
-        var publicKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519.pub");
+        var publicKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519.pub");
         assertEquals(Set.of(publicKey), keys); // never the private key file
 
-        var privateKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519");
+        var privateKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519");
         var cryptoSuite = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(privateKey.toPath());
         assertEquals(cryptoSuite.getVerificationKeyMultibase(), PemUtils.readEd25519PublicKeyPemFileToMultibase(publicKey.toPath()));
     }
@@ -158,7 +158,7 @@ class GeneratedKeyPairStoreTest {
         assertTrue(exc.getMessage().contains("The PEM file(s) exist(s) already and will remain intact until overwrite mode is engaged"));
         assertEquals(0, keys.size());
 
-        var privateKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519");
+        var privateKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519");
         var cryptoSuite = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(privateKey.toPath());
         assertEquals(oldKeys.getVerificationKeyMultibase(), cryptoSuite.getVerificationKeyMultibase()); // should be old keys
     }
@@ -177,10 +177,10 @@ class GeneratedKeyPairStoreTest {
         Set<File> keys = new HashSet<>();
         assertDoesNotThrow(() -> store.generateAndSaveNewKey(true, keys));
 
-        var publicKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519.pub");
+        var publicKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519.pub");
         assertEquals(Set.of(publicKey), keys); // never the private key file
 
-        var privateKey = new File(tmpDir.toString() + File.separator + ".didtoolbox/id_ed25519");
+        var privateKey = new File(tmpDir + File.separator + ".didtoolbox/id_ed25519");
         var cryptoSuite = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(privateKey.toPath());
         assertNotEquals(oldKeys.getVerificationKeyMultibase(), cryptoSuite.getVerificationKeyMultibase()); // keys have changed
         assertEquals(cryptoSuite.getVerificationKeyMultibase(), PemUtils.readEd25519PublicKeyPemFileToMultibase(publicKey.toPath()));

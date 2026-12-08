@@ -71,8 +71,8 @@ public class CreateProofOfPossessionCommand extends CommandBase {
     public PrimusKeyStoreLoader securosysPrimusKeyStoreLoader;
 
     @Parameter(names = {CommandParameterNames.PARAM_NAME_LONG_PRIMUS_KEYSTORE_ALIAS, CommandParameterNames.PARAM_NAME_SHORT_PRIMUS_KEYSTORE_ALIAS},
-        description = "An alias the key pair (stored in the Securosys Primus (HSM) Keystore) is associated with. " +
-            "This CLI parameter should always be used exclusively alongside all the other --primus-* CLI parameters, related to Securosys Primus (HSM)")
+            description = "An alias the key pair (stored in the Securosys Primus (HSM) Keystore) is associated with. " +
+                    "This CLI parameter should always be used exclusively alongside all the other --primus-* CLI parameters, related to Securosys Primus (HSM)")
     public String primusKeyAlias;
 
     @Parameter(names = {CommandParameterNames.PARAM_NAME_LONG_PRIMUS_KEYSTORE_PASSWORD},

@@ -283,107 +283,6 @@
                 <artifactId>plantuml-generator-maven-plugin</artifactId>
                 <version>3.0.1</version>
                 <executions>
-                    <!-- sequence diagrams -->
-                    <execution>
-                        <id>generate-sequence-diagram-DidLogCreatorContext-create</id>
-                        <goals>
-                            <goal>generateSequenceDiagram</goal>
-                        </goals>
-                        <phase>generate-test-sources</phase>
-                        <configuration>
-                            <outputDirectory>${basedir}/src/main/plantuml</outputDirectory>
-                            <outputFilename>DidLogCreatorContext-create.puml</outputFilename>
-                            <startClass>ch.admin.bj.swiyu.didtoolbox.did.context.DidLogCreatorContext</startClass>
-                            <startMethod>create</startMethod>
-                            <classBlacklistRegexp>.*Builder*.*|.*Companion*.*|.*Uniffi*.*|.*Ffi*.*|.*Kt*.*|.*google*.*</classBlacklistRegexp>
-                            <enableMarkdownWrapper>true</enableMarkdownWrapper>
-                            <!--ignoreStandardClasses>true</ignoreStandardClasses-->
-                            <showReturnTypes>true</showReturnTypes>
-                            <!--hideMethodName>true</hideMethodName>
-                            <hideSuperClass>true</hideSuperClass-->
-                            <useShortClassNames>false</useShortClassNames>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>generate-simple-diagram-DidLogUpdaterContext-update</id>
-                        <goals>
-                            <goal>generateSequenceDiagram</goal>
-                        </goals>
-                        <phase>generate-test-sources</phase>
-                        <configuration>
-                            <outputDirectory>${basedir}/src/main/plantuml</outputDirectory>
-                            <outputFilename>DidLogUpdaterContext-update.puml</outputFilename>
-                            <startClass>ch.admin.bj.swiyu.didtoolbox.did.context.DidLogUpdaterContext</startClass>
-                            <startMethod>update</startMethod>
-                            <classBlacklistRegexp>.*Builder*.*|.*Companion*.*|.*Uniffi*.*|.*Ffi*.*|.*Kt*.*|.*google*.*</classBlacklistRegexp>
-                            <enableMarkdownWrapper>true</enableMarkdownWrapper>
-                            <!--ignoreStandardClasses>true</ignoreStandardClasses-->
-                            <showReturnTypes>true</showReturnTypes>
-                            <!--hideMethodName>true</hideMethodName>
-                            <hideSuperClass>true</hideSuperClass-->
-                            <useShortClassNames>false</useShortClassNames>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>generate-simple-diagram-DidLogDeactivatorContext-update</id>
-                        <goals>
-                            <goal>generateSequenceDiagram</goal>
-                        </goals>
-                        <phase>generate-test-sources</phase>
-                        <configuration>
-                            <outputDirectory>${basedir}/src/main/plantuml</outputDirectory>
-                            <outputFilename>DidLogDeactivatorContext-deactivate.puml</outputFilename>
-                            <startClass>ch.admin.bj.swiyu.didtoolbox.did.context.DidLogDeactivatorContext</startClass>
-                            <startMethod>deactivate</startMethod>
-                            <classBlacklistRegexp>.*Builder*.*|.*Companion*.*|.*Uniffi*.*|.*Ffi*.*|.*Kt*.*|.*google*.*</classBlacklistRegexp>
-                            <enableMarkdownWrapper>true</enableMarkdownWrapper>
-                            <!--ignoreStandardClasses>true</ignoreStandardClasses-->
-                            <showReturnTypes>true</showReturnTypes>
-                            <!--hideMethodName>true</hideMethodName>
-                            <hideSuperClass>true</hideSuperClass-->
-                            <useShortClassNames>false</useShortClassNames>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>generate-simple-diagram-ProofOfPossessionCreator-create</id>
-                        <goals>
-                            <goal>generateSequenceDiagram</goal>
-                        </goals>
-                        <phase>generate-test-sources</phase>
-                        <configuration>
-                            <outputDirectory>${basedir}/src/main/plantuml</outputDirectory>
-                            <outputFilename>ProofOfPossessionCreator-create.puml</outputFilename>
-                            <startClass>ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionCreator</startClass>
-                            <startMethod>create</startMethod>
-                            <classBlacklistRegexp>.*Builder*.*|.*Companion*.*|.*Uniffi*.*|.*Ffi*.*|.*Kt*.*|.*google*.*|.*jose.JWS([PHS]).*</classBlacklistRegexp>
-                            <enableMarkdownWrapper>true</enableMarkdownWrapper>
-                            <!--ignoreStandardClasses>true</ignoreStandardClasses-->
-                            <showReturnTypes>true</showReturnTypes>
-                            <!--hideMethodName>true</hideMethodName>
-                            <hideSuperClass>true</hideSuperClass-->
-                            <useShortClassNames>false</useShortClassNames>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>generate-simple-diagram-ProofOfPossessionVerifier-verify</id>
-                        <goals>
-                            <goal>generateSequenceDiagram</goal>
-                        </goals>
-                        <phase>generate-test-sources</phase>
-                        <configuration>
-                            <outputDirectory>${basedir}/src/main/plantuml</outputDirectory>
-                            <outputFilename>ProofOfPossessionVerifier-verify.puml</outputFilename>
-                            <startClass>ch.admin.bj.swiyu.didtoolbox.pop.ProofOfPossessionVerifier</startClass>
-                            <startMethod>verify</startMethod>
-                            <classBlacklistRegexp>.*Builder*.*|.*Companion*.*|.*Uniffi*.*|.*Ffi*.*|.*Kt*.*|.*google*.*|.*jose.JWS([PHS]).*|.*fasterxml.*|.*jose.*</classBlacklistRegexp>
-                            <enableMarkdownWrapper>true</enableMarkdownWrapper>
-                            <!--ignoreStandardClasses>true</ignoreStandardClasses-->
-                            <showReturnTypes>true</showReturnTypes>
-                            <!--hideMethodName>true</hideMethodName>
-                            <hideSuperClass>true</hideSuperClass-->
-                            <useShortClassNames>false</useShortClassNames>
-                        </configuration>
-                    </execution>
                     <!-- class diagrams -->
                     <execution>
                         <id>generate-diagram-didtoolbox-api-classes-only</id>
@@ -396,29 +295,20 @@
                             <outputFilename>didtoolbox-api-classes-only.puml</outputFilename>
                             <scanPackages>
                                 <scanPackage>ch.admin.bj.swiyu.didtoolbox</scanPackage>
-                                <!--scanPackage>ch.admin.bj.swiyu.didtoolbox.context</scanPackage-->
                             </scanPackages>
                             <maxVisibilityFields>PROTECTED</maxVisibilityFields>
                             <maxVisibilityMethods>PROTECTED</maxVisibilityMethods>
                             <fieldClassifierListToIgnore>
                                 <fieldClassifierListToIgnore>STATIC</fieldClassifierListToIgnore>
                             </fieldClassifierListToIgnore>
-                            <!--methodClassifierListToIgnore>STATIC</methodClassifierListToIgnore-->
                             <hideFields>true</hideFields>
                             <hideMethods>true</hideMethods>
-                            <!--useShortClassNames>true</useShortClassNames-->
-                            <!--useShortClassNamesInFieldsAndMethods>true</useShortClassNamesInFieldsAndMethods-->
-                            <blacklistRegexp>.*.jcommander.*|.*Util*.*|.*FilesPrivacy*.*|.*Tdw*.*|.*WebVerifiableHistory*.*|*.*ContextBuilder.*</blacklistRegexp>
-                            <whitelistRegexp>.*VerificationMethodKeyProvider.*|.*.vc_data_integrity.*|.*.context.*|.*Enum*.*|.*.model.*DidMethodParameter*.*|.*.model.*Verification*.*|.*.ProofOfPossession*.*</whitelistRegexp>
+                            <blacklistRegexp>.*</blacklistRegexp>
+                            <whitelistRegexp>.*webvh.*|.*Signer.*|.*CryptographicSuite.*|.*.pop.*|.*DidDocumentBuilder|.*NextKeyHashesDidMethodParameter|.*UpdateKeysDidMethodParameter|.*JsonWebKeyVerificationMethod</whitelistRegexp>
                             <enableMarkdownWrapper>true</enableMarkdownWrapper>
                             <additionalPlantUmlConfigs>
                                 <!-- see https://pdf.plantuml.net/PlantUML_Language_Reference_Guide_en.pdf -->
-                                <!--additionalPlantUmlConfig>header some header</additionalPlantUmlConfig>
-                                <additionalPlantUmlConfig>footer some footer</additionalPlantUmlConfig>
-                                <additionalPlantUmlConfig>title context package</additionalPlantUmlConfig>
-                                <additionalPlantUmlConfig>caption some caption</additionalPlantUmlConfig-->
                                 <additionalPlantUmlConfig>left to right direction</additionalPlantUmlConfig>
-                                <!--additionalPlantUmlConfig>scale 2/3</additionalPlantUmlConfig-->
                             </additionalPlantUmlConfigs>
                         </configuration>
                     </execution>
@@ -433,29 +323,19 @@
                             <outputFilename>didtoolbox-api.puml</outputFilename>
                             <scanPackages>
                                 <scanPackage>ch.admin.bj.swiyu.didtoolbox</scanPackage>
-                                <!--scanPackage>ch.admin.bj.swiyu.didtoolbox.context</scanPackage-->
                             </scanPackages>
                             <maxVisibilityFields>PROTECTED</maxVisibilityFields>
                             <maxVisibilityMethods>PROTECTED</maxVisibilityMethods>
                             <fieldClassifierListToIgnore>
                                 <fieldClassifierListToIgnore>STATIC</fieldClassifierListToIgnore>
                             </fieldClassifierListToIgnore>
-                            <!--methodClassifierListToIgnore>STATIC</methodClassifierListToIgnore-->
-                            <!--hideFields>true</hideFields>
-                            <hideMethods>true</hideMethods-->
-                            <!--useShortClassNames>true</useShortClassNames-->
-                            <!--useShortClassNamesInFieldsAndMethods>true</useShortClassNamesInFieldsAndMethods-->
-                            <blacklistRegexp>.*.jcommander.*|.*Util*.*|.*FilesPrivacy*.*|.*Tdw*.*|.*WebVerifiableHistory*.*|*.*ContextBuilder.*</blacklistRegexp>
-                            <whitelistRegexp>.*VerificationMethodKeyProvider.*|.*.vc_data_integrity.*|.*.context.*|.*Enum*.*|.*.model.*DidMethodParameter*.*|.*.model.*Verification*.*</whitelistRegexp>
+                            <useShortClassNamesInFieldsAndMethods>true</useShortClassNamesInFieldsAndMethods>
+                            <blacklistRegexp>.*</blacklistRegexp>
+                            <whitelistRegexp>.*webvh.*|.*Signer.*|.*CryptographicSuite.*|.*.pop.*|.*DidDocumentBuilder|.*NextKeyHashesDidMethodParameter|.*UpdateKeysDidMethodParameter|.*JsonWebKeyVerificationMethod</whitelistRegexp>
                             <enableMarkdownWrapper>true</enableMarkdownWrapper>
                             <additionalPlantUmlConfigs>
                                 <!-- see https://pdf.plantuml.net/PlantUML_Language_Reference_Guide_en.pdf -->
-                                <!--additionalPlantUmlConfig>header some header</additionalPlantUmlConfig>
-                                <additionalPlantUmlConfig>footer some footer</additionalPlantUmlConfig>
-                                <additionalPlantUmlConfig>title context package</additionalPlantUmlConfig>
-                                <additionalPlantUmlConfig>caption some caption</additionalPlantUmlConfig-->
                                 <additionalPlantUmlConfig>left to right direction</additionalPlantUmlConfig>
-                                <!--additionalPlantUmlConfig>scale 2/3</additionalPlantUmlConfig-->
                             </additionalPlantUmlConfigs>
                         </configuration>
                     </execution>
