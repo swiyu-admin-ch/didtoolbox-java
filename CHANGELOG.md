@@ -11,6 +11,7 @@
 - Support for DID TDW has been removed along the strategy pattern used for a unified WEBVH/TDW interface `(#1032)`
 
 ### Fixed
+- Create and update no longer return a DID log that cannot be resolved: the generated log is verified before it is returned, update keys are checked against the pre-rotation keys, and the host and a trailing slash of the identifier registry URL are normalised
 
 ### Changed
 - Generate per default Ed25519 keys instead of P-256 for authorization and assertion methods `(#1143)`

@@ -139,6 +139,20 @@ public class WebVerifiableHistoryUpdater {
             throw new WebVerifiableHistoryException("Provided signing key is not allowed to sign the provided DID log.");
         }
 
+        if (isKeyPrerotationActive) {
+            /*
+            https://identity.foundation/didwebvh/v1.0/#pre-rotation-key-hash-generation-and-verification:
+            "All multikey formatted public keys added in a new updateKeys list MUST have their hashes listed in the
+            nextKeyHashes list from the previous DID log entry."
+             */
+            var committedKeyHashes = parameters.get("nextKeyHashes").getStringArrayValue();
+            for (var updateKey : this.updateKeys) {
+                if (!committedKeyHashes.contains(NextKeyHashesDidMethodParameter.of(updateKey.getUpdateKey()).getNextKeyHash())) {
+                    throw new WebVerifiableHistoryException("Key pre-rotation is currently active, but the provided update key %s is not among the pre-rotation keys (nextKeyHashes) of the DID log.".formatted(updateKey.getUpdateKey()));
+                }
+            }
+        }
+
         if (!this.nextKeyHashes.isEmpty()) {
             var nextKeyHashes = this.nextKeyHashes.stream().map(NextKeyHashesDidMethodParameter::getNextKeyHash).collect(Collectors.toSet());
 
