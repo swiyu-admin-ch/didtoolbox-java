@@ -16,6 +16,7 @@ import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -214,6 +215,61 @@ class BlackboxIT {
         var argsVerifyPoP = new String[]{"verify-pop", "-d", didLogFilePath, "-n", "nonce", "-j", tamperedJwt};
         assertEquals(ExitCode.CRYPTO_VERIFICATION.code(), main.run(argsVerifyPoP));
         assertTrue(cliOutput.toString().contains("Provided JWT is invalid"));
+    }
+
+    @Test
+    void createDidAndPopWithJavaKeyStore_thenSuccess(@TempDir Path tempDir) throws Exception {
+        var nonce = "nonce";
+        var cliOutput = new ByteArrayOutputStream();
+        var main = new Main(new DefaultConsole(new PrintStream(cliOutput)));
+
+        /*
+        The keys for the java keystore can be created and extracted with the following commands:
+        ```sh
+        # P-256 key
+        keytool -genkeypair -alias p256 -keyalg EC -keysize 256 -sigalg SHA256withECDSA -validity 365 -storetype JKS -keystore mykeystore.jks -storepass changeit
+        keytool -exportcert -alias p256 -keystore mykeystore.jks -rfc -file p256.tmp -storepass changeit
+        openssl x509 -pubkey -noout -in p256.tmp > p256.pem
+
+        # Ed25519 key
+        keytool -genkeypair -alias ed25519 -keyalg Ed25519 -keysize 255 -sigalg Ed25519 -validity 365 -storetype JKS -keystore mykeystore.jks -storepass changeit
+        keytool -exportcert -alias ed25519 -keystore mykeystore.jks -rfc -file ed25519.tmp -storepass changeit
+        openssl x509 -pubkey -noout -in ed25519.tmp > ed25519.pem
+        ```sh
+         */
+        // Create new DID Log to be used in later commands
+        var argsCreateDidLog = new String[]{
+                "create", "-u", "https://identifier-reg.trust-infra.swiyu-int.admin.ch/api/v1/did/b1f6e3e0-bae2-4945-b147-8e418b3f5618",
+                "-s", "./src/test/data/private.pem", "-v", "./src/test/data/public.pem",
+                "-a", "assert-key-01,./src/test/data/p256.pem",
+                "-t", "auth-key-01,./src/test/data/ed25519.pem"};
+        var res = main.run(argsCreateDidLog);
+        var didLog = cliOutput.toString();
+        assertEquals(0, res);
+        cliOutput.reset();
+        var didLogFilePath = tempDir + "/didlog.jsonl";
+        try (var writer = new PrintWriter(didLogFilePath, StandardCharsets.UTF_8)) {
+            writer.write(didLog);
+        }
+
+        // create and verify a p256 and ed25519 key
+        for (var key : List.of(new String[]{"p256", "assert-key-01"}, new String[]{"ed25519", "auth-key-01"})) {
+            var didDoc = WebVerifiableHistory.resolveLog(didLog).getDidDoc();
+            var argsCreatePoP = new String[]{
+                    "create-pop", "-d", didLogFilePath,
+                    "-k", didDoc.getId() + "#" + key[1],
+                    "-j", "./src/test/data/mykeystore.jks", "--jks-password", "changeit", "--jks-alias", key[0],
+                    "-n", nonce};
+            assertEquals(0, main.run(argsCreatePoP));
+            var jwt = cliOutput.toString();
+            cliOutput.reset();
+            // verify proof of possession
+            var argsVerifyPoP = new String[]{"verify-pop", "-d", didLogFilePath, "-n", nonce, "-j", jwt};
+            assertEquals(0, main.run(argsVerifyPoP));
+            var out = cliOutput.toString();
+            assertTrue(out.contains("JWT is valid"));
+            cliOutput.reset();
+        }
     }
 
     private static Stream<Arguments> failingArgs() {

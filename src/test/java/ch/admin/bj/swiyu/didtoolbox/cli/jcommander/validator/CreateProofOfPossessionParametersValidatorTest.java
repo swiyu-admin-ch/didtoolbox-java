@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -20,6 +21,7 @@ class CreateProofOfPossessionParametersValidatorTest {
 
     private File dummyDidLogFile;
     private File dummyPEMFile;
+    private File dummyKeyStore;
     private JCommander jCommander;
 
     @BeforeEach
@@ -30,6 +32,7 @@ class CreateProofOfPossessionParametersValidatorTest {
 
         dummyDidLogFile = File.createTempFile("my-did", ".jsonl");
         dummyPEMFile = new File("src/test/data/assert-key-01");
+        dummyKeyStore = new File("src/test/data/myKeystore.jks");
     }
 
     @Test
@@ -87,6 +90,64 @@ class CreateProofOfPossessionParametersValidatorTest {
         assertTrue(e.getMessage().contains("The supplied Primus parameter(s) are incomplete"));
     }
 
+    @Test
+    void testSigningMaterialSpecified() {
+        String[] baseParameters = {
+                CreateProofOfPossessionCommand.COMMAND_NAME,
+                CommandParameterNames.PARAM_NAME_SHORT_NONCE,
+                "myNonce",
+                CommandParameterNames.PARAM_NAME_SHORT_KID,
+                "my_example_kid",
+                CommandParameterNames.PARAM_NAME_SHORT_DID_LOG_FILE,
+                dummyDidLogFile.getPath()
+        };
+        List<String[]> signingMaterialParameters = List.of(
+                new String[]{ // PEM file
+                    CommandParameterNames.PARAM_NAME_SHORT_SIGNING_KEY_FILE, dummyPEMFile.getPath(),
+                },
+                new String[]{ // Java KeyStore
+                        CommandParameterNames.PARAM_NAME_LONG_JKS_FILE, dummyKeyStore.getPath(),
+                        CommandParameterNames.PARAM_NAME_LONG_JKS_PASSWORD, "password",
+                        CommandParameterNames.PARAM_NAME_LONG_JKS_ALIAS, "alias",
+                }
+        );
+
+        for (var signingMaterialParameter : signingMaterialParameters) {
+            var command = new CreateProofOfPossessionCommand();
+            this.jCommander = JCommander.newBuilder()
+                    .addCommand(CreateProofOfPossessionCommand.COMMAND_NAME, command)
+                    .build();
+            var arguments = Stream.concat(
+                    Arrays.stream(baseParameters),
+                    Stream.of(signingMaterialParameter)
+            ).toArray(String[]::new);
+            assertDoesNotThrow(() -> {
+                try {
+                    jCommander.parse(arguments);
+                } catch (ParameterException e) {
+                    if (!e.getMessage().contains("Securosys Primus Key Store could not be initialized regardless")) {
+                        throw new RuntimeException("Other parameter exception thrown", e);
+                    }
+                }
+            });
+
+            for (int i = 0; i < signingMaterialParameter.length/2; i++) {
+                final var parameterIndexToSkip = i;
+
+                this.jCommander = JCommander.newBuilder()
+                        .addCommand(CreateProofOfPossessionCommand.COMMAND_NAME, command)
+                        .build();
+
+                var incompleteArguments = Stream.concat(
+                        Arrays.stream(baseParameters),
+                        IntStream.range(0, signingMaterialParameter.length).filter(index -> index/2 != parameterIndexToSkip).mapToObj(index -> signingMaterialParameter[index])
+                ).toArray(String[]::new);
+                var e = assertThrowsExactly(ParameterException.class, () -> jCommander.parse(incompleteArguments));
+                assertTrue(e.getMessage().contains("parameter(s) are incomplete") || e.getMessage().contains("At least one"));
+            }
+
+        }
+    }
 
     @Test
     void testRequiredParametersShort() {
@@ -102,6 +163,10 @@ class CreateProofOfPossessionParametersValidatorTest {
                 {
                         CommandParameterNames.PARAM_NAME_SHORT_DID_LOG_FILE,
                         dummyDidLogFile.getPath()
+                },
+                { // At least one signing method is required
+                        CommandParameterNames.PARAM_NAME_LONG_SIGNING_KEY_FILE,
+                        dummyPEMFile.getPath()
                 },
         };
 
@@ -140,6 +205,10 @@ class CreateProofOfPossessionParametersValidatorTest {
                 {
                         CommandParameterNames.PARAM_NAME_LONG_DID_LOG_FILE,
                         dummyDidLogFile.getPath()
+                },
+                { // At least one signing method is required
+                        CommandParameterNames.PARAM_NAME_LONG_SIGNING_KEY_FILE,
+                        dummyPEMFile.getPath()
                 },
         };
 

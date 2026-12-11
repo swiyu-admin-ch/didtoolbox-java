@@ -35,8 +35,5 @@ public interface KeyMaterialLoader {
      * @return the signer, never {@code null}
      * @throws UnsupportedOperationException if the key source is not supported for signing proof of possession JWTs
      */
-    default ProofOfPossessionJWSSigner loadProofOfPossessionSigner(String kid)
-            throws IOException, GeneralSecurityException, JOSEException, VcDataIntegrityCryptographicSuiteException {
-        throw new UnsupportedOperationException("The supplied source of keys is not supported for signing proof of possession JWTs");
-    }
+    ProofOfPossessionJWSSigner loadProofOfPossessionSigner(String kid) throws IOException, GeneralSecurityException, JOSEException, VcDataIntegrityCryptographicSuiteException;
 }

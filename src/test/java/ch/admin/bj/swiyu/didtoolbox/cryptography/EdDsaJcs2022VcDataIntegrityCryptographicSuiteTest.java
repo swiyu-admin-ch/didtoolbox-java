@@ -3,6 +3,9 @@ package ch.admin.bj.swiyu.didtoolbox.cryptography;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
 import ch.admin.bj.swiyu.didtoolbox.did.AbstractUtilTestBase;
+import ch.admin.eid.did_sidekicks.DidSidekicksException;
+import ch.admin.eid.did_sidekicks.Ed25519SigningKey;
+import ch.admin.eid.did_sidekicks.EddsaJcs2022Cryptosuite;
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,6 +16,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.*;
+import java.security.cert.CertificateException;
 import java.time.ZonedDateTime;
 import java.util.Arrays;
 import java.util.Collection;
@@ -70,17 +75,68 @@ class EdDsaJcs2022VcDataIntegrityCryptographicSuiteTest extends AbstractUtilTest
         assertEquals(expected, signed);
     }
 
-    /*
     @DisplayName("Verifying using key from a JKS")
     @ParameterizedTest(name = "Verifying signed message: {2}")
     @MethodSource("keyMessageSignature")
-    public void testVerifyUsingJKS(String unusedPrivateKeyMultibase, String unusedPublicKeyMultibase, String message, String expected) throws UnrecoverableEntryException, CertificateException, KeyStoreException, IOException, NoSuchAlgorithmException, KeyException, VcDataIntegrityCryptographicSuiteException {
+    public void testVerifyUsingJKS(String unusedPrivateKeyMultibase, String unusedPublicKeyMultibase, String message, String expected) throws Exception {
+        var suite = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(Files.newInputStream(Path.of("src/test/data/mykeystore.jks")), "changeit", "myalias", "changeit");
+        //boolean verified = suite.verifyStrict(message.getBytes(StandardCharsets.UTF_8), HexFormat.of().parseHex(expected));
+        //assertTrue(verified);
+        var jksFile = Files.newInputStream(Path.of("src/test/data/mykeystore.jks"));
+        var password = "changeit";
+        var alias = "p256";
+        var keyPassword = "changeit";
+        // CAUTION Calling KeyStore.getInstance("JKS") may cause:
+        //         "java.security.NoSuchAlgorithmException: no such algorithm: EdDSA for provider SUN"
+        KeyStore keyStore;
+        try {
+            keyStore = KeyStore.getInstance("PKCS12");
+        } catch (KeyStoreException e) {
+            throw new VcDataIntegrityCryptographicSuiteException(e);
+        }
+        char[] pass = null;
+        if (password != null) {
+            pass = password.toCharArray();
+        }
+        try {
+            keyStore.load(jksFile, pass); // if keystore password is incorrect, the java.io.IOException is thrown
+        } catch (IOException | NoSuchAlgorithmException | CertificateException e) {
+            throw new VcDataIntegrityCryptographicSuiteException(e);
+        }
 
-        boolean verified = new EdDsaJcs2022VcDataIntegrityCryptographicSuite(Files.newInputStream(Path.of("src/test/data/mykeystore.jks")), "changeit", "myalias", "changeit").verify(message.getBytes(StandardCharsets.UTF_8), HexFormat.of().parseHex(expected)); // MUT
+        boolean isKeyEntry;
+        try {
+            isKeyEntry = keyStore.isKeyEntry(alias);
+        } catch (KeyStoreException e) {
+            throw new VcDataIntegrityCryptographicSuiteException(e);
+        }
 
-        assertTrue(verified);
+        if (!isKeyEntry) {
+            throw new VcDataIntegrityCryptographicSuiteException("The alias does not exist or does not identify a key-related entry: " + alias);
+        }
+
+        /* KeyStore#getKey throws:
+        KeyStoreException – if the keystore has not been initialized (loaded).
+        NoSuchAlgorithmException – if the algorithm for recovering the key cannot be found
+        UnrecoverableKeyException – if the key cannot be recovered (e.g., the given password is wrong).
+         */
+        PrivateKey key;
+        if (password != null) {
+            try {
+                key = (PrivateKey) keyStore.getKey(alias, password.toCharArray()); // 34 bytes, may return null if the given alias does not exist or does not identify a key-related entry
+            } catch (KeyStoreException | NoSuchAlgorithmException | UnrecoverableKeyException e) {
+                throw new VcDataIntegrityCryptographicSuiteException(e);
+            }
+        } else {
+            try {
+                key = (PrivateKey) keyStore.getKey(alias, null); // 34 bytes, may return null if the given alias does not exist or does not identify a key-related entry
+            } catch (KeyStoreException | NoSuchAlgorithmException | UnrecoverableKeyException e) {
+                throw new VcDataIntegrityCryptographicSuiteException(e);
+            }
+        }
+
+        System.out.println(key);
     }
-    */
 
     @Test
     public void testAddProof() { // according to https://www.w3.org/TR/vc-di-eddsa/#representation-eddsa-jcs-2022

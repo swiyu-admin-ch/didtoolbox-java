@@ -9,18 +9,22 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.JWSSigner;
 import com.nimbusds.jose.crypto.ECDSASigner;
+import com.nimbusds.jose.crypto.Ed25519Signer;
 import com.nimbusds.jose.jca.JCAContext;
+import com.nimbusds.jose.jwk.JWK;
+import com.nimbusds.jose.jwk.OctetKeyPair;
 import com.nimbusds.jose.util.Base64URL;
+import org.bouncycastle.jcajce.interfaces.EdDSAPrivateKey;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.KeyException;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.UnrecoverableEntryException;
+import java.security.*;
+import java.security.cert.CertificateException;
 import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.ECPublicKey;
+import java.security.interfaces.EdECPrivateKey;
 import java.util.Set;
 
 /**
@@ -72,6 +76,60 @@ public interface ProofOfPossessionJWSSigner extends JWSSigner {
 
         var signer = new EdDsaJcs2022JWSSigner(path);
         return of(signer, kid, JWSAlgorithm.Ed25519);
+    }
+
+    /**
+     * Returns a {@link ProofOfPossessionJWSSigner} using the specified key from a Java KeyStore.
+     * Only P-256 and Ed25519 are supported.
+     *
+     * @param kid key identifier
+     * @param jksFile
+     * @param password password for the keystore
+     * @param alias to specify the key within the keystore
+     * @param keyPassword password for accessing the key
+     * @return
+     * @throws IOException
+     * @throws VcDataIntegrityCryptographicSuiteException
+     * @throws KeyStoreException
+     * @throws JOSEException
+     */
+    static ProofOfPossessionJWSSigner of(String kid, InputStream jksFile, String password, String alias, String keyPassword) throws IOException, VcDataIntegrityCryptographicSuiteException, KeyStoreException, JOSEException {
+        try {
+            var keyStore = KeyStore.getInstance("PKCS12"); // Can throw KeyStoreException
+            char[] pass = null;
+            if (password != null) {
+                pass = password.toCharArray();
+            }
+                keyStore.load(jksFile, pass); // if keystore password is incorrect, the java.io.IOException is thrown
+
+            boolean isKeyEntry;
+            isKeyEntry = keyStore.isKeyEntry(alias); // Can throw KeyStoreException
+
+            if (!isKeyEntry) {
+                throw new IOException("The alias '%s' does not exist or does not identify a key-related entry.".formatted(alias));
+            }
+
+            PrivateKey key;
+            if (password != null) {
+                key = (PrivateKey) keyStore.getKey(alias, password.toCharArray()); // Can throw KeyStoreException
+            } else {
+                key = (PrivateKey) keyStore.getKey(alias, null); // Can throw KeyStoreException
+            }
+
+            return switch (key) {
+                case ECPrivateKey ecPrivateKey -> {
+                    var signer = new ECDSASigner(ecPrivateKey); // Can throw JOSEException
+                    yield of(signer, kid, JWSAlgorithm.ES256);
+                }
+                case EdECPrivateKey ignored -> {
+                    var signer = new EdDsaJcs2022JWSSigner(keyStore, alias, keyPassword);
+                    yield of(signer, kid, JWSAlgorithm.Ed25519);
+                }
+                default -> throw new IllegalArgumentException("Provided key is not supported.");
+            };
+        } catch (NoSuchAlgorithmException | CertificateException | UnrecoverableKeyException e) {
+            throw new VcDataIntegrityCryptographicSuiteException(e);
+        }
     }
 
     /**

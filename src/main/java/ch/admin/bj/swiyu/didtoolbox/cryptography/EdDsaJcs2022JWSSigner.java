@@ -9,9 +9,11 @@ import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.JWSSigner;
 import com.nimbusds.jose.jca.JCAContext;
 import com.nimbusds.jose.util.Base64URL;
+import org.bouncycastle.jcajce.interfaces.EdDSAPrivateKey;
 
 import java.io.InputStream;
 import java.nio.file.Path;
+import java.security.KeyStore;
 import java.util.Set;
 
 /**
@@ -38,6 +40,14 @@ public class EdDsaJcs2022JWSSigner extends EdDsaJcs2022VcDataIntegrityCryptograp
     public EdDsaJcs2022JWSSigner(InputStream jksFile, String password, String alias, String keyPassword)
             throws VcDataIntegrityCryptographicSuiteException {
         super(jksFile, password, alias, keyPassword);
+    }
+
+    /**
+     * @see EdDsaJcs2022VcDataIntegrityCryptographicSuite#EdDsaJcs2022VcDataIntegrityCryptographicSuite(KeyStore, String, String)
+     */
+    public EdDsaJcs2022JWSSigner(KeyStore keyStore, String alias, String keyPassword)
+            throws VcDataIntegrityCryptographicSuiteException {
+        super(keyStore, alias, keyPassword);
     }
 
     @Override

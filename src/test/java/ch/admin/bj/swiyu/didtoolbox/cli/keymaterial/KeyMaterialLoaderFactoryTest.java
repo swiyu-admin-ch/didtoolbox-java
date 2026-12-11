@@ -62,8 +62,8 @@ class KeyMaterialLoaderFactoryTest extends AbstractUtilTestBase {
         assertDoesNotThrow(() -> assertEquals(
                 TEST_CRYPTO_SUITE_JKS.getVerificationKeyMultibase(),
                 loader.loadCryptographicSuite().getVerificationKeyMultibase()));
-        // signing PoP JWTs using JKS is not supported
-        assertThrowsExactly(UnsupportedOperationException.class, () -> loader.loadProofOfPossessionSigner("kid"));
+        // signing PoP JWTs using JKS is supported
+        assertDoesNotThrow(() -> loader.loadProofOfPossessionSigner("kid"));
     }
 
     @Test
@@ -169,23 +169,26 @@ class KeyMaterialLoaderFactoryTest extends AbstractUtilTestBase {
         assertInstanceOf(PemKeyMaterialLoader.class, command.keyMaterialLoader().orElseThrow());
     }
 
-    @Test
-    void keyMaterialLoader_popJksOptionsSupplied_rejectedWhileParsingLeavingNoLoader() {
-        // The command declares no JKS parameters at all, so the loader cannot be fed any other way than via the command line
+    // A Primus source always, plus the higher-ranked PEM and/or JKS sources on demand
+    private static CreateProofOfPossessionCommand createPopCommandWithPrimusAnd(boolean withPem, boolean withJks) {
         var command = new CreateProofOfPossessionCommand();
-        var jCommander = JCommander.newBuilder()
-                .addCommand(CreateProofOfPossessionCommand.COMMAND_NAME, command)
-                .build();
+        if (withPem) {
+            command.signingKeyPemFile = new File(TEST_DATA_PATH_PREFIX + "private.pem");
+        }
+        if (withJks) {
+            command.jksFile = new File(TEST_DATA_PATH_PREFIX + "mykeystore.jks");
+            command.jksPassword = "changeit";
+            command.jksAlias = "myalias";
+        }
+        command.securosysPrimusKeyStoreLoader = mock(PrimusKeyStoreLoader.class);
+        command.primusKeyAlias = PRIMUS_KEY_ALIAS;
+        return command;
+    }
 
-        var exc = assertThrowsExactly(ParameterException.class, () -> jCommander.parse(
-                CreateProofOfPossessionCommand.COMMAND_NAME,
-                CommandParameterNames.PARAM_NAME_LONG_NONCE, "my_nonce",
-                CommandParameterNames.PARAM_NAME_LONG_KID, "my_kid",
-                CommandParameterNames.PARAM_NAME_LONG_DID_LOG_FILE, TEST_DATA_PATH_PREFIX + "README.md",
-                CommandParameterNames.PARAM_NAME_LONG_JKS_FILE, TEST_DATA_PATH_PREFIX + "mykeystore.jks",
-                CommandParameterNames.PARAM_NAME_LONG_JKS_ALIAS, "myalias"));
-
-        assertTrue(exc.getMessage().contains(CommandParameterNames.PARAM_NAME_LONG_JKS_FILE), exc.getMessage());
-        assertTrue(command.keyMaterialLoader().isEmpty());
+    @Test
+    void keyMaterialLoader_popJksOptionsSupplied_allowed() {
+        assertInstanceOf(PemKeyMaterialLoader.class, createPopCommandWithPrimusAnd(true, true).keyMaterialLoader().orElseThrow());
+        assertInstanceOf(JksKeyMaterialLoader.class, createPopCommandWithPrimusAnd(false, true).keyMaterialLoader().orElseThrow());
+        assertInstanceOf(PrimusKeyMaterialLoader.class, createPopCommandWithPrimusAnd(false, false).keyMaterialLoader().orElseThrow());
     }
 }
