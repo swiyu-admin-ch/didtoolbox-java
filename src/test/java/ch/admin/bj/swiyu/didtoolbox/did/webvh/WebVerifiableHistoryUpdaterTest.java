@@ -397,4 +397,22 @@ class WebVerifiableHistoryUpdaterTest extends AbstractUtilTestBase {
         });
         assertEquals("Rotating to currently used update key is not allowed.", e.getMessage());
     }
+
+    @Test
+    void testUpdateDidLogWithKeyPrerotationThrowsUpdateKeyNotPrerotatedDidLogUpdaterStrategyException() {
+        // The initial entry commits to a single pre-rotation key
+        var initialDidLogEntry = buildInitialWebVerifiableHistoryDidLogEntryWithKeyPrerotation(Set.of(TEST_KEY_FILES[0]));
+
+        var exc = assertThrowsExactly(WebVerifiableHistoryException.class, () -> {
+            // IMPORTANT The signing key matches the supplied update key, but none of them has ever been committed to (as pre-rotation key)
+            WebVerifiableHistoryUpdater.builder(new DidDocumentBuilder()
+                                    .assertionMethods(TEST_ASSERTION_METHODS)
+                                    .authentications(TEST_AUTHENTICATIONS),
+                            TEST_CRYPTO_SUITES[1])
+                    .updateKeys(Set.of(UpdateKeysDidMethodParameter.of(TEST_KEY_FILES[1].toPath())))
+                    .build()
+                    .updateDidLog(initialDidLogEntry, ZonedDateTime.parse(ISO_DATE_TIME).plusSeconds(1)); // MUT
+        });
+        assertTrue(exc.getMessage().contains("is not among the pre-rotation keys"));
+    }
 }

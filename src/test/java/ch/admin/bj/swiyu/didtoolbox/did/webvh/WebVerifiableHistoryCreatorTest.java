@@ -305,4 +305,15 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
         });
         assertTrue(e.getMessage().contains("not allowed to be in both"));
     }
+
+    @Test
+    void testCreateDidLogForUrlWithUpperCasePath_throwsInsteadOfBuildingUnresolvableDidLog() {
+        // The path of a URL is case-sensitive, so it cannot be converted. Such a DID is, however, not resolvable.
+        var e = assertThrowsExactly(WebVerifiableHistoryException.class, () -> WebVerifiableHistoryCreator.builder(
+                        new DidDocumentBuilder().assertionMethods(TEST_ASSERTION_METHODS).authentications(TEST_AUTHENTICATIONS),
+                        TEST_CRYPTO_SUITE)
+                .build()
+                .createDidLog(URL.of(new URI("https://example.com/MyPath"), null), ZonedDateTime.parse(ISO_DATE_TIME))); // MUT
+        assertTrue(e.getMessage().contains("cannot be resolved"));
+    }
 }

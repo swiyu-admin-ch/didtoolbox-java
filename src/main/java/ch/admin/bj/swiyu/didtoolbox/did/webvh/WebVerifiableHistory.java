@@ -123,7 +123,7 @@ public class WebVerifiableHistory {
         proofs.add(cryptographicSuite.buildDataIntegrityProof(didLogEntryJson, null, VcDataIntegrityCryptographicSuite.PROOF_PURPOSE_ASSERTION_METHOD, zdt));
         didLogEntryJson.add(DID_LOG_ENTRY_JSON_PROPERTY_PROOF, proofs);
 
-        return didLogEntryJson.toString();
+        return verifyGeneratedDidLog(didLogEntryJson.toString());
     }
 
     /**
@@ -173,7 +173,9 @@ public class WebVerifiableHistory {
             proofs.add(cryptographicSuite.buildDataIntegrityProof(didLogEntryJson, null, VcDataIntegrityCryptographicSuite.PROOF_PURPOSE_ASSERTION_METHOD, zdt));
             didLogEntryJson.add(DID_LOG_ENTRY_JSON_PROPERTY_PROOF, proofs);
 
-            return didLog + System.lineSeparator() + didLogEntryJson;
+            var updatedDidLog = didLog + System.lineSeparator() + didLogEntryJson;
+            // a deactivated DID is (by design) not resolvable anymore
+            return this.isDeactivated ? updatedDidLog : verifyGeneratedDidLog(updatedDidLog);
         } catch (IllegalStateException e) {//NOPMD
             throw new WebVerifiableHistoryException("Provided DID Log is not a valid WEBVH log", e);
         } catch (JsonSyntaxException | DateTimeParseException | NumberFormatException e) {
@@ -241,6 +243,22 @@ public class WebVerifiableHistory {
         } catch (DidResolveException e) {
             throw new WebVerifiableHistoryException(e);
         }
+    }
+
+    /**
+     * Ensures a generated DID log can be resolved, so that no invalid DID log is ever handed back to the caller.
+     *
+     * @param didLog the generated DID log
+     * @return the very same DID log, if valid
+     * @throws WebVerifiableHistoryException if the generated DID log cannot be resolved
+     */
+    private static String verifyGeneratedDidLog(String didLog) throws WebVerifiableHistoryException {
+        try {
+            resolveLog(didLog);
+        } catch (WebVerifiableHistoryException e) {
+            throw new WebVerifiableHistoryException("The generated DID log is invalid, as it cannot be resolved: " + e.getMessage(), e);
+        }
+        return didLog;
     }
 
     /**
