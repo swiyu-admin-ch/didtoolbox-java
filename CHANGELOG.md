@@ -14,6 +14,7 @@
 
 ### Changed
 - Generate per default Ed25519 keys instead of P-256 for authorization and assertion methods `(#1143)`
+- When creating a DID, the host of the identifier registry URL is converted to lower case and trailing slashes of its path are dropped, so that the DID can be resolved
 - Improved internal handling of passwords `(#1038)`
 - Deactivating a DID Log with active key pre-rotation generates an intermediate log entry in order to deactivate key pre-rotation before deactivating the log. `(#1137`
 - "iss" claim no longer added or verified in Proof of Possessions according to swiss-profile-anchor 1.0 `(#1187)`
