@@ -1,14 +1,19 @@
 package ch.admin.bj.swiyu.didtoolbox.cryptography;
 
 import ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusKeyStoreLoader;
+import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.EdDsaJcs2022VcDataIntegrityCryptographicSuite;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.vc_data_integrity.VcDataIntegrityCryptographicSuiteException;
-import com.nimbusds.jose.JWSAlgorithm;
-import com.nimbusds.jose.JWSHeader;
-import com.nimbusds.jose.JWSObject;
-import com.nimbusds.jose.Payload;
+import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.ECDSAVerifier;
+import com.nimbusds.jose.crypto.Ed25519Verifier;
+import com.nimbusds.jwt.JWTClaimsSet;
+import com.nimbusds.jwt.SignedJWT;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyException;
 import java.security.KeyPairGenerator;
@@ -17,8 +22,7 @@ import java.security.interfaces.ECPublicKey;
 import java.security.spec.ECGenParameterSpec;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class ProofOfPossessionJWSSignerTest {
 
@@ -92,5 +96,17 @@ class ProofOfPossessionJWSSignerTest {
         var thrown = assertThrowsExactly(KeyException.class, () -> ProofOfPossessionJWSSigner.of(primus, ALIAS, null, KID));
 
         assertSame(keyException, thrown);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"p256", "ed25519"})
+    void of_javaKeyStore_success(String keyAlias)  {
+        var signer = assertDoesNotThrow(() -> ProofOfPossessionJWSSigner.of("myKid", Files.newInputStream(Path.of("src/test/data/mykeystore.jks")), "changeit", keyAlias, "changeit"));
+        var signedJWT = new SignedJWT(
+                new JWSHeader.Builder(signer.getAlgorithm())
+                        .keyID(signer.getKid())
+                        .build(),
+                new JWTClaimsSet.Builder().build());
+        assertDoesNotThrow(() -> signedJWT.sign(signer));
     }
 }

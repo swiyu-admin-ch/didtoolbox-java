@@ -1,11 +1,10 @@
 package ch.admin.bj.swiyu.didtoolbox.cli.jcommander;
 
 import ch.admin.bj.swiyu.didtoolbox.cli.CommandException;
+import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.converter.JksFileParameterConverter;
 import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.converter.PemFileParameterConverter;
 import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.converter.PrimusCredentialsFileParameterConverter;
-import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.validator.CommandParametersValidator;
-import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.validator.PemFileParameterValidator;
-import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.validator.PrimusCredentialsFileParameterValidator;
+import ch.admin.bj.swiyu.didtoolbox.cli.jcommander.validator.*;
 import ch.admin.bj.swiyu.didtoolbox.cli.keymaterial.KeyMaterialLoader;
 import ch.admin.bj.swiyu.didtoolbox.cli.keymaterial.KeyMaterialLoaderFactory;
 import ch.admin.bj.swiyu.didtoolbox.cryptography.primus.PrimusKeyStoreLoader;
@@ -28,7 +27,7 @@ import java.util.Optional;
 @Parameters(
         commandNames = {CreateProofOfPossessionCommand.COMMAND_NAME},
         commandDescription = "Create a proof of possession JWT signed with the provided private key that expires after 24 hours. ",
-        parametersValidators = {CommandParametersValidator.class}
+        parametersValidators = {CreateProofOfPossessionCommandParameterValidator.class}
 )
 public class CreateProofOfPossessionCommand extends CommandBase {
     final public static String COMMAND_NAME = "create-pop";
@@ -52,14 +51,32 @@ public class CreateProofOfPossessionCommand extends CommandBase {
     public String kid;
 
     @Parameter(names = {CommandParameterNames.PARAM_NAME_LONG_SIGNING_KEY_FILE, CommandParameterNames.PARAM_NAME_SHORT_SIGNING_KEY_FILE},
-            description = "A P-256 private key file matching the specified key within the DID log",
+            description = "The private key as pem file matching the specified public key in the DID log.",
             converter = PemFileParameterConverter.class,
             validateWith = PemFileParameterValidator.class,
             required = false)
     public File signingKeyPemFile;
 
+    @Parameter(names = {CommandParameterNames.PARAM_NAME_LONG_JKS_FILE, CommandParameterNames.PARAM_NAME_SHORT_JKS_FILE},
+            description = "Java KeyStore (PKCS12) file to read the private key from. " +
+                    "This CLI parameter should always be used exclusively alongside all the other --jks-* CLI parameters",
+            converter = JksFileParameterConverter.class,
+            validateWith = JksFileParameterValidator.class)
+    public File jksFile;
+
+    @Parameter(names = {CommandParameterNames.PARAM_NAME_LONG_JKS_PASSWORD},
+            description = "An optional password for the Java KeyStore password used to check the integrity of the keystore, the password used to unlock the keystore. " +
+                    "This CLI parameter should always be used exclusively alongside all the other --jks-* CLI parameters",
+            password = true)
+    public String jksPassword;
+
+    @Parameter(names = {CommandParameterNames.PARAM_NAME_LONG_JKS_ALIAS},
+            description = "Java KeyStore alias name of the private key matching the specified public key in the DID log. " +
+                    "This CLI parameter should always be used exclusively alongside all the other --jks-* CLI parameters")
+    public String jksAlias;
+
     @Parameter(names = {CommandParameterNames.PARAM_NAME_LONG_PRIMUS_CREDENTIALS, CommandParameterNames.PARAM_NAME_SHORT_PRIMUS_CREDENTIALS},
-            description = "A safely stored credentials file required when using private keys available in the Securosys Primus (HSM) Keystore. " +
+            description = "A safely stored credentials file required when using private keys available in the Securosys Primus (HSM) Keystore." +
                     "It should feature a quartet of the following properties: " +
                     "securosys_primus_host, securosys_primus_port, securosys_primus_user and securosys_primus_password. " +
                     "Any credential missing in this file will simply fallback to its system environment counterpart (if set) - the relevant envvars in this case are: " +
@@ -71,7 +88,7 @@ public class CreateProofOfPossessionCommand extends CommandBase {
     public PrimusKeyStoreLoader securosysPrimusKeyStoreLoader;
 
     @Parameter(names = {CommandParameterNames.PARAM_NAME_LONG_PRIMUS_KEYSTORE_ALIAS, CommandParameterNames.PARAM_NAME_SHORT_PRIMUS_KEYSTORE_ALIAS},
-            description = "An alias the key pair (stored in the Securosys Primus (HSM) Keystore) is associated with. " +
+            description = "The alias the private key (stored in the Securosys Primus (HSM) Keystore) matching the public key specified in the DID log." +
                     "This CLI parameter should always be used exclusively alongside all the other --primus-* CLI parameters, related to Securosys Primus (HSM)")
     public String primusKeyAlias;
 
@@ -91,6 +108,7 @@ public class CreateProofOfPossessionCommand extends CommandBase {
      */
     public Optional<KeyMaterialLoader> keyMaterialLoader() {
         return KeyMaterialLoaderFactory.pem(signingKeyPemFile)
+                .or(() -> KeyMaterialLoaderFactory.jks(jksFile, jksPassword, jksAlias))
                 .or(() -> KeyMaterialLoaderFactory.primus(securosysPrimusKeyStoreLoader, primusKeyAlias, primusKeyPassword));
     }
 
