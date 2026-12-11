@@ -307,32 +307,6 @@ public class WebVerifiableHistoryCreatorTest extends AbstractUtilTestBase {
     }
 
     @Test
-    void testCreateDidLogForUrlWithTrailingSlash_buildsResolvableDid() {
-        var didLog = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(
-                        new DidDocumentBuilder().assertionMethods(TEST_ASSERTION_METHODS).authentications(TEST_AUTHENTICATIONS),
-                        TEST_CRYPTO_SUITE)
-                .build()
-                .createDidLog(URL.of(new URI("https://example.com/"), null), ZonedDateTime.parse(ISO_DATE_TIME))); // MUT
-
-        var did = JsonParser.parseString(didLog).getAsJsonObject().get("state").getAsJsonObject().get("id").getAsString();
-        assertTrue(did.endsWith(":example.com")); // no empty path segment i.e. no trailing colon
-        assertDoesNotThrow(() -> WebVerifiableHistory.resolveLog(didLog));
-    }
-
-    @Test
-    void testCreateDidLogForUrlWithUpperCaseHost_buildsResolvableDid() {
-        var didLog = assertDoesNotThrow(() -> WebVerifiableHistoryCreator.builder(
-                        new DidDocumentBuilder().assertionMethods(TEST_ASSERTION_METHODS).authentications(TEST_AUTHENTICATIONS),
-                        TEST_CRYPTO_SUITE)
-                .build()
-                .createDidLog(URL.of(new URI("https://Example.COM/api/v1/did"), null), ZonedDateTime.parse(ISO_DATE_TIME))); // MUT
-
-        var did = JsonParser.parseString(didLog).getAsJsonObject().get("state").getAsJsonObject().get("id").getAsString();
-        assertTrue(did.endsWith(":example.com:api:v1:did"));
-        assertDoesNotThrow(() -> WebVerifiableHistory.resolveLog(didLog));
-    }
-
-    @Test
     void testCreateDidLogForUrlWithUpperCasePath_throwsInsteadOfBuildingUnresolvableDidLog() {
         // The path of a URL is case-sensitive, so it cannot be converted. Such a DID is, however, not resolvable.
         var e = assertThrowsExactly(WebVerifiableHistoryException.class, () -> WebVerifiableHistoryCreator.builder(

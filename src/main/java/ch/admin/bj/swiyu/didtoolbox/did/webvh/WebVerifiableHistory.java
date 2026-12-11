@@ -21,7 +21,6 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -257,7 +256,7 @@ public class WebVerifiableHistory {
         try {
             resolveLog(didLog);
         } catch (WebVerifiableHistoryException e) {
-            throw new WebVerifiableHistoryException("The DID log generated from the supplied input is invalid as it cannot be resolved: " + e.getMessage(), e);
+            throw new WebVerifiableHistoryException("The generated DID log is invalid, as it cannot be resolved: " + e.getMessage(), e);
         }
         return didLog;
     }
@@ -298,14 +297,12 @@ public class WebVerifiableHistory {
      * @return
      */
     private String buildInitialDid(DidMethodEnum method, URL identifierRegistryUrl) {
-        // host names are case-insensitive, whereas the domain segment of a DID is expected in lower case
-        var did = "%s:{SCID}:%s".formatted(method.getPrefix(), identifierRegistryUrl.getHost().toLowerCase(Locale.ROOT));
+        var did = "%s:{SCID}:%s".formatted(method.getPrefix(), identifierRegistryUrl.getHost());
         int port = identifierRegistryUrl.getPort(); // the port number, or -1 if the port is not set
         if (port != -1) {
             did = "%s%%3A%d".formatted(did, port);
         }
-        String path = identifierRegistryUrl.getPath() // the path part of this URL, or an empty string if one does not exist
-                .replaceAll("/+$", ""); // a trailing slash would end up as an empty path segment (trailing colon) in the DID
+        String path = identifierRegistryUrl.getPath(); // the path part of this URL, or an empty string if one does not exist
         if (!path.isEmpty()) {
             did = "%s%s".formatted(did,
                     path.replace("/did.jsonl", "") // cleanup
