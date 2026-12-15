@@ -19,24 +19,13 @@ public class CommandParametersValidator implements IParametersValidator {
     }
 
     private static void validateAmbiguousParameters(Map<String, Object> parameters) {
-        var isSigningKeyFileParamSupplied = (
-                parameters.get(CommandParameterNames.PARAM_NAME_LONG_SIGNING_KEY_FILE) != null
-                        || parameters.get(CommandParameterNames.PARAM_NAME_SHORT_SIGNING_KEY_FILE) != null
-        );
+        var hasSigningKeyParams = isSigningKeyFileParamSupplied(parameters);
+        var hasJksParams = isAnyOfJksParamsSupplied(parameters);
+        var hasPrimusParams = isAnyOfPrimusParamsSupplied(parameters);
 
-        var isAnyOfJksParamsSupplied = (parameters.get(CommandParameterNames.PARAM_NAME_LONG_JKS_FILE) != null
-                || parameters.get(CommandParameterNames.PARAM_NAME_SHORT_JKS_FILE) != null)
-                || parameters.get(CommandParameterNames.PARAM_NAME_LONG_JKS_ALIAS) != null
-                || parameters.get(CommandParameterNames.PARAM_NAME_LONG_JKS_PASSWORD) != null;
-        var isAnyOfPrimusParamsSupplied = (parameters.get(CommandParameterNames.PARAM_NAME_LONG_PRIMUS_CREDENTIALS) != null
-                || parameters.get(CommandParameterNames.PARAM_NAME_SHORT_PRIMUS_CREDENTIALS) != null)
-                || (parameters.get(CommandParameterNames.PARAM_NAME_LONG_PRIMUS_KEYSTORE_ALIAS) != null
-                || parameters.get(CommandParameterNames.PARAM_NAME_SHORT_PRIMUS_KEYSTORE_ALIAS) != null)
-                || (parameters.get(CommandParameterNames.PARAM_NAME_LONG_PRIMUS_KEYSTORE_PASSWORD) != null);
-
-        if (isSigningKeyFileParamSupplied && isAnyOfJksParamsSupplied
-                || isAnyOfJksParamsSupplied && isAnyOfPrimusParamsSupplied
-                || isSigningKeyFileParamSupplied && isAnyOfPrimusParamsSupplied) {
+        if (hasSigningKeyParams && hasJksParams
+                || hasJksParams && hasPrimusParams
+                || hasSigningKeyParams && hasPrimusParams) {
             throw new ParameterException("The supplied sources of (signing/verifying) keys are ambiguous. Use one of the relevant options to supply keys");
         }
     }
@@ -64,5 +53,25 @@ public class CommandParametersValidator implements IParametersValidator {
         ) {
             throw new ParameterException("The supplied Primus parameter(s) are incomplete. Use one of the relevant options to supply missing parameters");
         }
+    }
+
+    static boolean isAnyOfJksParamsSupplied(Map<String, Object> parameters) {
+        return (parameters.get(CommandParameterNames.PARAM_NAME_LONG_JKS_FILE) != null
+            || parameters.get(CommandParameterNames.PARAM_NAME_SHORT_JKS_FILE) != null)
+            || parameters.get(CommandParameterNames.PARAM_NAME_LONG_JKS_ALIAS) != null
+            || parameters.get(CommandParameterNames.PARAM_NAME_LONG_JKS_PASSWORD) != null;
+    }
+
+    static boolean isAnyOfPrimusParamsSupplied(Map<String, Object> parameters) {
+        return (parameters.get(CommandParameterNames.PARAM_NAME_LONG_PRIMUS_CREDENTIALS) != null
+                || parameters.get(CommandParameterNames.PARAM_NAME_SHORT_PRIMUS_CREDENTIALS) != null)
+                || (parameters.get(CommandParameterNames.PARAM_NAME_LONG_PRIMUS_KEYSTORE_ALIAS) != null
+                || parameters.get(CommandParameterNames.PARAM_NAME_SHORT_PRIMUS_KEYSTORE_ALIAS) != null)
+                || (parameters.get(CommandParameterNames.PARAM_NAME_LONG_PRIMUS_KEYSTORE_PASSWORD) != null);
+    }
+
+    static boolean isSigningKeyFileParamSupplied(Map<String, Object> parameters) {
+        return parameters.get(CommandParameterNames.PARAM_NAME_LONG_SIGNING_KEY_FILE) != null
+                        || parameters.get(CommandParameterNames.PARAM_NAME_SHORT_SIGNING_KEY_FILE) != null;
     }
 }

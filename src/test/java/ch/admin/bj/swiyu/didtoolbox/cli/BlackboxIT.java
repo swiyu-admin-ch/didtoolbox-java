@@ -223,20 +223,6 @@ class BlackboxIT {
         var cliOutput = new ByteArrayOutputStream();
         var main = new Main(new DefaultConsole(new PrintStream(cliOutput)));
 
-        /*
-        The keys for the java keystore can be created and extracted with the following commands:
-        ```sh
-        # P-256 key
-        keytool -genkeypair -alias p256 -keyalg EC -keysize 256 -sigalg SHA256withECDSA -validity 365 -storetype JKS -keystore mykeystore.jks -storepass changeit
-        keytool -exportcert -alias p256 -keystore mykeystore.jks -rfc -file p256.tmp -storepass changeit
-        openssl x509 -pubkey -noout -in p256.tmp > p256.pem
-
-        # Ed25519 key
-        keytool -genkeypair -alias ed25519 -keyalg Ed25519 -keysize 255 -sigalg Ed25519 -validity 365 -storetype JKS -keystore mykeystore.jks -storepass changeit
-        keytool -exportcert -alias ed25519 -keystore mykeystore.jks -rfc -file ed25519.tmp -storepass changeit
-        openssl x509 -pubkey -noout -in ed25519.tmp > ed25519.pem
-        ```sh
-         */
         // Create new DID Log to be used in later commands
         var argsCreateDidLog = new String[]{
                 "create", "-u", "https://identifier-reg.trust-infra.swiyu-int.admin.ch/api/v1/did/b1f6e3e0-bae2-4945-b147-8e418b3f5618",

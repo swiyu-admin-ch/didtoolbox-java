@@ -27,7 +27,7 @@ import java.util.Optional;
 @Parameters(
         commandNames = {CreateProofOfPossessionCommand.COMMAND_NAME},
         commandDescription = "Create a proof of possession JWT signed with the provided private key that expires after 24 hours. ",
-        parametersValidators = {CreateProofOfPossessionCommandParameterValidator.class}
+        parametersValidators = {CreateProofOfPossessionCommandParametersValidator.class}
 )
 public class CreateProofOfPossessionCommand extends CommandBase {
     final public static String COMMAND_NAME = "create-pop";
