@@ -5,6 +5,7 @@
 ### Added
 - HTTP URLs for did logs are no longer allowed, must now be HTTPS `(#1037)`
 - `--verbose` CLI flag to print the full cause chain of an error `(#1034)`
+- Add support for creating proof of possessions with a private stored in a Java KeyStore `(#1345)`
 
 ### Removed
 - Create command option `--method-version, -m ` removed, because TDW creation has been removed, newly created did logs use `did:webvh:1.0` `(#1194)

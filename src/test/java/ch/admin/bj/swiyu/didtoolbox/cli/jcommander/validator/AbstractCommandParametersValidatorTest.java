@@ -194,10 +194,12 @@ abstract class AbstractCommandParametersValidatorTest {
         var completeBoundParams = new String[][]{ // perhaps using HashSet<String[]> instead?
                 {
                         CommandParameterNames.PARAM_NAME_LONG_JKS_FILE, dummyDidLogFile.getPath(),
+                        CommandParameterNames.PARAM_NAME_LONG_JKS_PASSWORD, "password",
                         CommandParameterNames.PARAM_NAME_LONG_JKS_ALIAS, "whatever"
                 },
                 {
                         CommandParameterNames.PARAM_NAME_SHORT_JKS_FILE, dummyDidLogFile.getPath(),
+                        CommandParameterNames.PARAM_NAME_LONG_JKS_PASSWORD, "password",
                         CommandParameterNames.PARAM_NAME_LONG_JKS_ALIAS, "whatever"
                 },
         };

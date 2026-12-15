@@ -18,8 +18,7 @@ import java.nio.file.Files;
 
 @Parameters(
         commandNames = {VerifyProofOfPossessionCommand.COMMAND_NAME},
-        commandDescription = "Verifies the validity of the provided proof of possession JWT.",
-        parametersValidators = {CommandParametersValidator.class}
+        commandDescription = "Verifies the validity of the provided proof of possession JWT."
 )
 public class VerifyProofOfPossessionCommand extends CommandBase {
 

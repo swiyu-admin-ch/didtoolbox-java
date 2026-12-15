@@ -26,6 +26,7 @@ interface ch.admin.bj.swiyu.didtoolbox.cryptography.ProofOfPossessionJWSSigner {
 	{method}  {static} +of ( paramPath1 : Path , paramString2 : String ) : ProofOfPossessionJWSSigner
 	{method}  {static} +of ( paramJWSSigner1 : JWSSigner , paramString2 : String , paramJWSAlgorithm3 : JWSAlgorithm ) : ProofOfPossessionJWSSigner
 	{method}  {static} +of ( paramPrimusKeyStoreLoader1 : PrimusKeyStoreLoader , paramString2 : String , param[C3 : char[] , paramString4 : String ) : ProofOfPossessionJWSSigner
+	{method}  {static} +of ( paramString1 : String , paramInputStream2 : InputStream , paramString3 : String , paramString4 : String , paramString5 : String ) : ProofOfPossessionJWSSigner
 	{method} +supportedJWSAlgorithms () : Set
 }
 
